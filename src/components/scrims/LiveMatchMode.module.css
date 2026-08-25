@@ -3956,3 +3956,895 @@
     display: none;
   }
 }
+
+/*
+ * Mobile draft cockpit
+ *
+ * Drafting on a phone is a different task from reviewing the full editor. The
+ * page chrome is removed, completed picks/bans become a compact scoreboard,
+ * and the hero pool owns the only scrollable area. This keeps the current turn,
+ * both teams, recommendations, search, and the action buttons in one viewport.
+ */
+@media (max-width: 760px) and (orientation: portrait) {
+  .liveShell[data-stage='draft'] {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    box-sizing: border-box;
+    grid-template-rows: 38px 32px minmax(0, 1fr);
+    gap: 5px;
+    width: 100vw;
+    height: 100dvh;
+    margin: 0;
+    overflow: hidden;
+    background: var(--bg);
+    padding:
+      max(5px, env(safe-area-inset-top))
+      max(5px, env(safe-area-inset-right))
+      max(5px, env(safe-area-inset-bottom))
+      max(5px, env(safe-area-inset-left));
+    overscroll-behavior: none;
+  }
+
+  .liveShell[data-stage='draft'] .liveHeader {
+    position: static;
+    min-height: 0;
+    align-items: center;
+    border-radius: 8px;
+    padding: 4px 7px;
+  }
+
+  .liveShell[data-stage='draft'] .liveHeader > div:first-child,
+  .liveShell[data-stage='draft'] .headerActions {
+    align-items: center;
+  }
+
+  .liveShell[data-stage='draft'] .headerActions {
+    flex-direction: row;
+    gap: 6px;
+  }
+
+  .liveShell[data-stage='draft'] .liveBadge,
+  .liveShell[data-stage='draft'] .liveHeader p {
+    display: none;
+  }
+
+  .liveShell[data-stage='draft'] .liveHeader h2 {
+    font-size: 12px;
+  }
+
+  .liveShell[data-stage='draft'] .saveBadge {
+    display: inline;
+    font-size: 8px;
+  }
+
+  .liveShell[data-stage='draft'] .headerActions button {
+    border-radius: 6px;
+    padding: 5px 7px;
+    font-size: 9px;
+  }
+
+  .liveShell[data-stage='draft'] .stageTabs {
+    min-height: 0;
+    border-radius: 8px;
+  }
+
+  .liveShell[data-stage='draft'] .stageTabs button {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 5px;
+    min-height: 0;
+    padding: 4px 8px;
+    font-size: 9px;
+  }
+
+  .liveShell[data-stage='draft'] .stageTabs button > small {
+    display: block;
+    font-size: 7px;
+  }
+
+  .liveShell[data-stage='draft'] > .livePanel:not(.notesPanel) {
+    position: relative;
+    display: grid;
+    grid-template-rows: 38px minmax(0, 1fr) 37px;
+    gap: 5px;
+    min-height: 0;
+    overflow: hidden;
+    border-radius: 9px;
+    padding: 5px;
+  }
+
+  .liveShell[data-stage='draft'] .notesPanel {
+    display: none;
+  }
+
+  .liveShell[data-stage='draft'] .panelHeading {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 150px;
+    align-items: center;
+    gap: 6px;
+    min-height: 0;
+  }
+
+  .liveShell[data-stage='draft'] .panelHeading > div > span,
+  .liveShell[data-stage='draft'] .panelHeading p {
+    display: none;
+  }
+
+  .liveShell[data-stage='draft'] .panelHeading h3 {
+    overflow: hidden;
+    margin: 0;
+    font-size: 11px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .liveShell[data-stage='draft'] .sideSwitch {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    border-radius: 7px;
+  }
+
+  .liveShell[data-stage='draft'] .sideSwitch button {
+    min-height: 29px;
+    padding: 4px 6px;
+  }
+
+  .liveShell[data-stage='draft'] .sideSwitch button span {
+    font-size: 8px;
+  }
+
+  .liveShell[data-stage='draft'] .sideSwitch button small {
+    font-size: 6px;
+  }
+
+  .liveShell[data-stage='draft'] .draftBoard {
+    grid-template-rows: 49px 36px minmax(0, 1fr);
+    gap: 4px;
+    min-height: 0;
+    margin-top: 0;
+    overflow: hidden;
+  }
+
+  .liveShell[data-stage='draft'] .banBoard {
+    gap: 4px;
+    min-height: 0;
+  }
+
+  .liveShell[data-stage='draft'] .banBoard > section {
+    display: grid;
+    grid-template-rows: 9px minmax(0, 1fr);
+    min-height: 0;
+    border-radius: 7px;
+    padding: 3px;
+  }
+
+  .liveShell[data-stage='draft'] .banBoard > section > header {
+    margin: 0;
+  }
+
+  .liveShell[data-stage='draft'] .banBoard > section > header span {
+    font-size: 7px;
+  }
+
+  .liveShell[data-stage='draft'] .banBoard > section > header strong {
+    display: none;
+  }
+
+  .liveShell[data-stage='draft'] .banBoard > section > div {
+    gap: 2px;
+  }
+
+  .liveShell[data-stage='draft'] .boardSlot[data-kind='ban'] {
+    min-height: 0;
+    border-radius: 5px;
+    padding: 1px;
+  }
+
+  .liveShell[data-stage='draft'] .boardSlot[data-kind='ban'] > i {
+    width: 24px;
+    height: 24px;
+    font-size: 6px;
+  }
+
+  .liveShell[data-stage='draft'] .boardSlot[data-kind='ban'] .boardSlotAvatar {
+    width: 24px !important;
+    height: 24px !important;
+    flex-basis: 24px !important;
+  }
+
+  .liveShell[data-stage='draft'] .boardSlot[data-kind='ban'] > span,
+  .liveShell[data-stage='draft'] .boardSlot[data-kind='ban'] > small {
+    display: none;
+  }
+
+  .liveShell[data-stage='draft'] .draftTurnBar {
+    min-height: 0;
+    width: 100%;
+    gap: 1px;
+    border-radius: 7px;
+  }
+
+  .liveShell[data-stage='draft'] .draftTurnBar span,
+  .liveShell[data-stage='draft'] .draftTurnBar small {
+    font-size: 7px;
+  }
+
+  .liveShell[data-stage='draft'] .draftTurnBar strong {
+    font-size: 10px;
+  }
+
+  .liveShell[data-stage='draft'] .draftBoardMain {
+    grid-template-areas:
+      'blue red'
+      'pool pool';
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: 48px minmax(0, 1fr);
+    gap: 4px;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .liveShell[data-stage='draft'] .pickColumn {
+    display: grid;
+    grid-template-rows: 9px minmax(0, 1fr);
+    min-height: 0;
+    border-radius: 7px;
+    padding: 3px;
+  }
+
+  .liveShell[data-stage='draft'] .pickColumn > header {
+    margin: 0;
+  }
+
+  .liveShell[data-stage='draft'] .pickColumn > header span,
+  .liveShell[data-stage='draft'] .pickColumn > header strong {
+    font-size: 7px;
+  }
+
+  .liveShell[data-stage='draft'] .pickColumn > div {
+    overflow: hidden;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 2px;
+  }
+
+  .liveShell[data-stage='draft'] .boardSlot[data-kind='pick'] {
+    min-height: 0;
+    border-radius: 5px;
+    padding: 1px;
+  }
+
+  .liveShell[data-stage='draft'] .boardSlot[data-kind='pick'] > i {
+    width: 25px;
+    height: 25px;
+    border-radius: 6px;
+    font-size: 6px;
+  }
+
+  .liveShell[data-stage='draft'] .boardSlot[data-kind='pick'] .boardSlotAvatar {
+    width: 25px !important;
+    height: 25px !important;
+    flex-basis: 25px !important;
+    border-radius: 6px !important;
+  }
+
+  .liveShell[data-stage='draft'] .boardSlot[data-kind='pick'] > span,
+  .liveShell[data-stage='draft'] .boardSlot[data-kind='pick'] > small {
+    display: none;
+  }
+
+  .liveShell[data-stage='draft'] .heroPool {
+    display: grid;
+    grid-template-rows: 34px 29px auto minmax(0, 1fr);
+    min-height: 0;
+    overflow: hidden;
+    border-radius: 7px;
+    padding: 4px;
+  }
+
+  .liveShell[data-stage='draft'] .heroPoolToolbar {
+    align-items: center;
+    flex-direction: row;
+    gap: 5px;
+  }
+
+  .liveShell[data-stage='draft'] .heroPoolToolbar > div {
+    flex: 0 0 58px;
+    gap: 1px;
+  }
+
+  .liveShell[data-stage='draft'] .heroPoolToolbar span {
+    font-size: 7px;
+  }
+
+  .liveShell[data-stage='draft'] .heroPoolToolbar strong {
+    font-size: 8px;
+  }
+
+  .liveShell[data-stage='draft'] .heroPoolToolbar input {
+    width: auto;
+    min-width: 0;
+    flex: 1;
+    border-radius: 6px;
+    padding: 7px 8px;
+    font-size: 10px;
+  }
+
+  .liveShell[data-stage='draft'] .heroRoleTabs {
+    grid-template-columns: repeat(7, minmax(58px, 1fr));
+    margin-top: 3px;
+    border-radius: 6px;
+    scrollbar-width: none;
+  }
+
+  .liveShell[data-stage='draft'] .heroRoleTabs::-webkit-scrollbar {
+    display: none;
+  }
+
+  .liveShell[data-stage='draft'] .heroRoleTabs button {
+    padding: 6px 4px;
+    font-size: 8px;
+  }
+
+  .liveShell[data-stage='draft'] .draftRecommendationBar {
+    margin-top: 3px;
+    border-radius: 6px;
+    padding: 4px;
+  }
+
+  .liveShell[data-stage='draft'] .draftRecommendationBar > header strong {
+    margin-top: 1px;
+    font-size: 8px;
+  }
+
+  .liveShell[data-stage='draft'] .draftRecommendationBar > header span,
+  .liveShell[data-stage='draft'] .draftRecommendationBar > header > small {
+    font-size: 7px;
+  }
+
+  .liveShell[data-stage='draft'] .draftRecommendationBar > div {
+    display: flex;
+    gap: 3px;
+    overflow-x: auto;
+    margin-top: 3px;
+    scrollbar-width: none;
+  }
+
+  .liveShell[data-stage='draft'] .draftRecommendationBar > div::-webkit-scrollbar {
+    display: none;
+  }
+
+  .liveShell[data-stage='draft'] .draftRecommendationBar > div > button {
+    grid-template-columns: auto auto minmax(0, 1fr);
+    flex: 0 0 94px;
+    min-height: 31px;
+    border-radius: 5px;
+    padding: 3px;
+  }
+
+  .liveShell[data-stage='draft'] .recommendationAvatar {
+    width: 21px !important;
+    height: 21px !important;
+    flex-basis: 21px !important;
+  }
+
+  .liveShell[data-stage='draft'] .draftRecommendationBar button > span {
+    font-size: 8px;
+  }
+
+  .liveShell[data-stage='draft'] .draftRecommendationBar button > small {
+    display: none;
+  }
+
+  .liveShell[data-stage='draft'] .draftRecommendationBar > p {
+    margin: 3px 0 0;
+    font-size: 7px;
+  }
+
+  .liveShell[data-stage='draft'] .heroGrid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    align-content: start;
+    gap: 2px;
+    max-height: none;
+    min-height: 0;
+    margin-top: 3px;
+    overflow-y: auto;
+    padding: 0 2px 10px 0;
+    overscroll-behavior: contain;
+  }
+
+  .liveShell[data-stage='draft'] .heroGrid > button {
+    gap: 2px;
+    min-height: 63px;
+    border-radius: 6px;
+    padding: 3px 2px;
+  }
+
+  .liveShell[data-stage='draft'] .heroPortrait,
+  .liveShell[data-stage='draft'] .heroGridAvatar {
+    width: 40px !important;
+    height: 40px !important;
+  }
+
+  .liveShell[data-stage='draft'] .heroPortrait > b {
+    width: 14px;
+    height: 14px;
+    border-width: 1px;
+    font-size: 7px;
+  }
+
+  .liveShell[data-stage='draft'] .heroGrid > button > strong {
+    font-size: 8px;
+  }
+
+  .liveShell[data-stage='draft'] .heroGrid > button > small,
+  .liveShell[data-stage='draft'] .draftEvidenceFooter {
+    display: none;
+  }
+
+  .liveShell[data-stage='draft'] .panelActions {
+    display: grid;
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+    gap: 4px;
+    min-height: 0;
+    margin: 0;
+  }
+
+  .liveShell[data-stage='draft'] .panelActions button {
+    width: 100%;
+    min-height: 0;
+    border-radius: 7px;
+    padding: 5px;
+    font-size: 9px;
+  }
+
+  .liveShell[data-stage='draft'] .replacingNotice,
+  .liveShell[data-stage='draft'] .draftComplete {
+    position: absolute;
+    right: 7px;
+    bottom: 45px;
+    left: 7px;
+    z-index: 8;
+    min-height: 0;
+    margin: 0;
+    border-radius: 6px;
+    padding: 5px 7px;
+    background: rgba(12, 15, 12, 0.96);
+    font-size: 8px;
+    pointer-events: none;
+  }
+}
+
+/* Landscape is useful when drafting from a phone: summary left, hero pool right. */
+@media (orientation: landscape) and (max-height: 600px) and (hover: none) {
+  .liveShell[data-stage='draft'] {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    box-sizing: border-box;
+    grid-template-rows: 32px 27px minmax(0, 1fr);
+    gap: 4px;
+    width: 100vw;
+    height: 100dvh;
+    margin: 0;
+    overflow: hidden;
+    background: var(--bg);
+    padding:
+      max(3px, env(safe-area-inset-top))
+      max(5px, env(safe-area-inset-right))
+      max(3px, env(safe-area-inset-bottom))
+      max(5px, env(safe-area-inset-left));
+    overscroll-behavior: none;
+  }
+
+  .liveShell[data-stage='draft'] .liveHeader {
+    position: static;
+    min-height: 0;
+    align-items: center;
+    border-radius: 7px;
+    padding: 3px 7px;
+  }
+
+  .liveShell[data-stage='draft'] .liveBadge,
+  .liveShell[data-stage='draft'] .liveHeader p {
+    display: none;
+  }
+
+  .liveShell[data-stage='draft'] .liveHeader h2 {
+    font-size: 11px;
+  }
+
+  .liveShell[data-stage='draft'] .headerActions {
+    align-items: center;
+    flex-direction: row;
+    gap: 5px;
+  }
+
+  .liveShell[data-stage='draft'] .saveBadge {
+    font-size: 7px;
+  }
+
+  .liveShell[data-stage='draft'] .headerActions button {
+    padding: 4px 7px;
+    font-size: 7px;
+  }
+
+  .liveShell[data-stage='draft'] .stageTabs {
+    border-radius: 7px;
+  }
+
+  .liveShell[data-stage='draft'] .stageTabs button {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 4px;
+    min-height: 0;
+    padding: 3px 8px;
+    font-size: 8px;
+  }
+
+  .liveShell[data-stage='draft'] .stageTabs button > small,
+  .liveShell[data-stage='draft'] .stageTabs button > span {
+    display: block;
+    font-size: 6px;
+  }
+
+  .liveShell[data-stage='draft'] > .livePanel:not(.notesPanel) {
+    position: relative;
+    display: grid;
+    grid-template-rows: 29px minmax(0, 1fr) 31px;
+    gap: 4px;
+    min-height: 0;
+    overflow: hidden;
+    border-radius: 8px;
+    padding: 4px;
+  }
+
+  .liveShell[data-stage='draft'] .notesPanel {
+    display: none;
+  }
+
+  .liveShell[data-stage='draft'] .panelHeading {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 170px;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .liveShell[data-stage='draft'] .panelHeading > div > span,
+  .liveShell[data-stage='draft'] .panelHeading p {
+    display: none;
+  }
+
+  .liveShell[data-stage='draft'] .panelHeading h3 {
+    overflow: hidden;
+    margin: 0;
+    font-size: 10px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .liveShell[data-stage='draft'] .sideSwitch {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    border-radius: 6px;
+  }
+
+  .liveShell[data-stage='draft'] .sideSwitch button {
+    min-height: 25px;
+    padding: 3px 6px;
+  }
+
+  .liveShell[data-stage='draft'] .sideSwitch button span,
+  .liveShell[data-stage='draft'] .sideSwitch button small {
+    font-size: 7px;
+  }
+
+  .liveShell[data-stage='draft'] .draftBoard {
+    grid-template-areas:
+      'turn turn'
+      'bans main';
+    grid-template-columns: 210px minmax(0, 1fr);
+    grid-template-rows: 30px minmax(0, 1fr);
+    gap: 4px;
+    min-height: 0;
+    margin-top: 0;
+    overflow: hidden;
+  }
+
+  .liveShell[data-stage='draft'] .draftTurnBar {
+    grid-area: turn;
+    min-height: 0;
+    width: 100%;
+    gap: 0;
+    border-radius: 6px;
+  }
+
+  .liveShell[data-stage='draft'] .draftTurnBar span,
+  .liveShell[data-stage='draft'] .draftTurnBar small {
+    font-size: 6px;
+  }
+
+  .liveShell[data-stage='draft'] .draftTurnBar strong {
+    font-size: 9px;
+  }
+
+  .liveShell[data-stage='draft'] .banBoard {
+    grid-area: bans;
+    grid-template-columns: 1fr;
+    grid-template-rows: repeat(2, minmax(0, 1fr));
+    gap: 4px;
+    min-height: 0;
+  }
+
+  .liveShell[data-stage='draft'] .banBoard > section {
+    display: grid;
+    grid-template-rows: 11px minmax(0, 1fr);
+    min-height: 0;
+    border-radius: 6px;
+    padding: 4px;
+  }
+
+  .liveShell[data-stage='draft'] .banBoard > section > header {
+    margin: 0;
+  }
+
+  .liveShell[data-stage='draft'] .banBoard > section > header span,
+  .liveShell[data-stage='draft'] .banBoard > section > header strong {
+    font-size: 7px;
+  }
+
+  .liveShell[data-stage='draft'] .banBoard > section > div {
+    gap: 3px;
+  }
+
+  .liveShell[data-stage='draft'] .boardSlot[data-kind='ban'] {
+    min-height: 0;
+    border-radius: 5px;
+    padding: 2px;
+  }
+
+  .liveShell[data-stage='draft'] .boardSlot[data-kind='ban'] > i,
+  .liveShell[data-stage='draft'] .boardSlot[data-kind='ban'] .boardSlotAvatar {
+    width: 27px !important;
+    height: 27px !important;
+    flex-basis: 27px !important;
+    font-size: 6px;
+  }
+
+  .liveShell[data-stage='draft'] .boardSlot[data-kind='ban'] > span,
+  .liveShell[data-stage='draft'] .boardSlot[data-kind='ban'] > small {
+    display: none;
+  }
+
+  .liveShell[data-stage='draft'] .draftBoardMain {
+    grid-area: main;
+    grid-template-areas: 'blue pool red';
+    grid-template-columns: 72px minmax(0, 1fr) 72px;
+    grid-template-rows: minmax(0, 1fr);
+    gap: 4px;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .liveShell[data-stage='draft'] .pickColumn {
+    display: grid;
+    grid-template-rows: 12px minmax(0, 1fr);
+    min-height: 0;
+    border-radius: 6px;
+    padding: 4px;
+  }
+
+  .liveShell[data-stage='draft'] .pickColumn > header {
+    margin: 0;
+  }
+
+  .liveShell[data-stage='draft'] .pickColumn > header span,
+  .liveShell[data-stage='draft'] .pickColumn > header strong {
+    font-size: 6px;
+  }
+
+  .liveShell[data-stage='draft'] .pickColumn > div {
+    overflow: hidden;
+    grid-template-columns: 1fr;
+    grid-template-rows: repeat(5, minmax(0, 1fr));
+    gap: 2px;
+  }
+
+  .liveShell[data-stage='draft'] .boardSlot[data-kind='pick'] {
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-rows: auto;
+    justify-items: start;
+    gap: 3px;
+    min-height: 0;
+    border-radius: 5px;
+    padding: 2px;
+  }
+
+  .liveShell[data-stage='draft'] .boardSlot[data-kind='pick'] > i,
+  .liveShell[data-stage='draft'] .boardSlot[data-kind='pick'] .boardSlotAvatar {
+    width: 24px !important;
+    height: 24px !important;
+    flex-basis: 24px !important;
+    border-radius: 5px !important;
+    font-size: 5px;
+  }
+
+  .liveShell[data-stage='draft'] .boardSlot[data-kind='pick'] > span {
+    display: block;
+    align-self: center;
+    font-size: 6px;
+    text-align: left;
+  }
+
+  .liveShell[data-stage='draft'] .boardSlot[data-kind='pick'] > small {
+    display: none;
+  }
+
+  .liveShell[data-stage='draft'] .heroPool {
+    display: grid;
+    grid-template-rows: 29px 25px auto minmax(0, 1fr);
+    min-height: 0;
+    overflow: hidden;
+    border-radius: 6px;
+    padding: 4px;
+  }
+
+  .liveShell[data-stage='draft'] .heroPoolToolbar {
+    align-items: center;
+    flex-direction: row;
+    gap: 5px;
+  }
+
+  .liveShell[data-stage='draft'] .heroPoolToolbar > div {
+    flex: 0 0 52px;
+    gap: 0;
+  }
+
+  .liveShell[data-stage='draft'] .heroPoolToolbar span,
+  .liveShell[data-stage='draft'] .heroPoolToolbar strong {
+    font-size: 7px;
+  }
+
+  .liveShell[data-stage='draft'] .heroPoolToolbar input {
+    width: auto;
+    min-width: 0;
+    flex: 1;
+    border-radius: 5px;
+    padding: 5px 7px;
+    font-size: 8px;
+  }
+
+  .liveShell[data-stage='draft'] .heroRoleTabs {
+    grid-template-columns: repeat(7, minmax(52px, 1fr));
+    margin-top: 2px;
+    border-radius: 5px;
+    scrollbar-width: none;
+  }
+
+  .liveShell[data-stage='draft'] .heroRoleTabs::-webkit-scrollbar {
+    display: none;
+  }
+
+  .liveShell[data-stage='draft'] .heroRoleTabs button {
+    padding: 5px 3px;
+    font-size: 7px;
+  }
+
+  .liveShell[data-stage='draft'] .draftRecommendationBar {
+    margin-top: 2px;
+    border-radius: 5px;
+    padding: 3px;
+  }
+
+  .liveShell[data-stage='draft'] .draftRecommendationBar > header {
+    display: none;
+  }
+
+  .liveShell[data-stage='draft'] .draftRecommendationBar > div {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 2px;
+    margin-top: 0;
+  }
+
+  .liveShell[data-stage='draft'] .draftRecommendationBar > div > button {
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-rows: auto;
+    gap: 2px;
+    min-height: 26px;
+    border-radius: 4px;
+    padding: 2px;
+  }
+
+  .liveShell[data-stage='draft'] .draftRecommendationBar button > b,
+  .liveShell[data-stage='draft'] .draftRecommendationBar button > small {
+    display: none;
+  }
+
+  .liveShell[data-stage='draft'] .recommendationAvatar {
+    grid-row: auto;
+    width: 21px !important;
+    height: 21px !important;
+    flex-basis: 21px !important;
+  }
+
+  .liveShell[data-stage='draft'] .draftRecommendationBar button > span {
+    grid-column: auto;
+    align-self: center;
+    font-size: 7px;
+  }
+
+  .liveShell[data-stage='draft'] .draftRecommendationBar > p {
+    margin: 2px 0 0;
+    font-size: 6px;
+  }
+
+  .liveShell[data-stage='draft'] .heroGrid {
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    align-content: start;
+    gap: 2px;
+    max-height: none;
+    min-height: 0;
+    margin-top: 2px;
+    overflow-y: auto;
+    padding: 0 2px 8px 0;
+    overscroll-behavior: contain;
+  }
+
+  .liveShell[data-stage='draft'] .heroGrid > button {
+    gap: 1px;
+    min-height: 48px;
+    border-radius: 5px;
+    padding: 2px 1px;
+  }
+
+  .liveShell[data-stage='draft'] .heroPortrait,
+  .liveShell[data-stage='draft'] .heroGridAvatar {
+    width: 30px !important;
+    height: 30px !important;
+  }
+
+  .liveShell[data-stage='draft'] .heroPortrait > b {
+    width: 12px;
+    height: 12px;
+    border-width: 1px;
+    font-size: 4px;
+  }
+
+  .liveShell[data-stage='draft'] .heroGrid > button > strong {
+    font-size: 7px;
+  }
+
+  .liveShell[data-stage='draft'] .heroGrid > button > small,
+  .liveShell[data-stage='draft'] .draftEvidenceFooter {
+    display: none;
+  }
+
+  .liveShell[data-stage='draft'] .panelActions {
+    display: grid;
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+    gap: 4px;
+    min-height: 0;
+    margin: 0;
+  }
+
+  .liveShell[data-stage='draft'] .panelActions button {
+    width: 100%;
+    min-height: 0;
+    border-radius: 6px;
+    padding: 4px;
+    font-size: 7px;
+  }
+
+  .liveShell[data-stage='draft'] .replacingNotice,
+  .liveShell[data-stage='draft'] .draftComplete {
+    position: absolute;
+    right: 6px;
+    bottom: 38px;
+    left: 6px;
+    z-index: 8;
+    min-height: 0;
+    margin: 0;
+    border-radius: 5px;
+    padding: 4px 6px;
+    background: rgba(12, 15, 12, 0.96);
+    font-size: 7px;
+    pointer-events: none;
+  }
+}
