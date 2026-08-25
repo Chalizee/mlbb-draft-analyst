@@ -1376,7 +1376,7 @@ export default function ScrimsPage() {
       )}
 
       {view === 'players' && (
-        <PlayerPerformance sessions={dashboardSessions} />
+        <PlayerPerformance sessions={dashboardSessions} access={access} />
       )}
 
       {view === 'team' && (

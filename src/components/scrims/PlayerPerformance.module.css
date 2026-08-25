@@ -83,6 +83,75 @@
   line-height: 1.7;
 }
 
+.rosterToolbar {
+  display: flex;
+  min-height: 52px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  margin-bottom: 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  padding: 7px;
+}
+
+.rosterToolbar > div {
+  display: flex;
+  gap: 4px;
+}
+
+.rosterToolbar button {
+  display: inline-flex;
+  min-height: 36px;
+  align-items: center;
+  gap: 7px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  padding: 8px 12px;
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.rosterToolbar button span {
+  display: grid;
+  min-width: 18px;
+  height: 18px;
+  place-items: center;
+  border-radius: 99px;
+  background: var(--surface-3);
+  color: var(--text);
+  font: 500 7px var(--font-mono);
+}
+
+.rosterToolbar button:hover,
+.rosterToolbar .activeFilter {
+  border-color: rgba(186, 252, 82, 0.25);
+  background: rgba(186, 252, 82, 0.07);
+  color: var(--accent);
+}
+
+.rosterToolbar > small {
+  padding-right: 10px;
+  color: var(--dim);
+  font-size: 8px;
+  text-align: right;
+}
+
+.archiveMessage {
+  margin: 0 0 12px;
+  border: 1px solid rgba(186, 252, 82, 0.2);
+  border-radius: 9px;
+  background: rgba(186, 252, 82, 0.045);
+  padding: 10px 12px;
+  color: var(--muted);
+  font-size: 9px;
+  line-height: 1.5;
+}
+
 .playerPicker {
   display: grid;
   grid-template-columns: repeat(5, minmax(155px, 1fr));
@@ -181,6 +250,13 @@
   padding: 30px 34px;
 }
 
+.profileControls {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 18px;
+}
+
 .identity {
   display: flex;
   align-items: center;
@@ -250,6 +326,34 @@
 .sampleBadge small {
   color: var(--muted);
   font-size: 9px;
+}
+
+.archiveButton,
+.restoreButton {
+  min-height: 42px;
+  border-radius: 9px;
+  padding: 10px 13px;
+  font-size: 9px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.archiveButton {
+  border: 1px solid rgba(255, 123, 114, 0.25);
+  background: rgba(255, 123, 114, 0.055);
+  color: var(--danger);
+}
+
+.restoreButton {
+  border: 1px solid rgba(186, 252, 82, 0.28);
+  background: rgba(186, 252, 82, 0.07);
+  color: var(--accent);
+}
+
+.archiveButton:disabled,
+.restoreButton:disabled {
+  cursor: wait;
+  opacity: 0.55;
 }
 
 .scoreGrid {
@@ -683,8 +787,36 @@
     text-align: left;
   }
 
+  .rosterToolbar {
+    align-items: stretch;
+    flex-direction: column;
+    gap: 7px;
+  }
+
+  .rosterToolbar > div {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .rosterToolbar button {
+    justify-content: center;
+    padding: 8px 6px;
+  }
+
+  .rosterToolbar > small {
+    padding: 0 7px 3px;
+    text-align: left;
+  }
+
   .profileHero {
     padding: 24px;
+  }
+
+  .profileControls {
+    width: 100%;
+    align-items: stretch;
+    flex-direction: column;
+    gap: 10px;
   }
 
   .sampleBadge {
@@ -695,6 +827,11 @@
     border-top: 1px solid var(--line);
     border-left: 0;
     padding: 18px 0 0;
+  }
+
+  .archiveButton,
+  .restoreButton {
+    width: 100%;
   }
 
   .sampleBadge strong {

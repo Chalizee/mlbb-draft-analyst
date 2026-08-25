@@ -1,19 +1,27 @@
 'use client';
 
-import { useId, useMemo, useState } from 'react';
+import { useEffect, useId, useMemo, useState } from 'react';
 import HeroAvatar from '@/components/ui/HeroAvatar';
 import { HERO_DATA } from '@/data/heroData';
 import {
   safeRate,
+  type ScrimAccess,
   type ScrimResult,
   type ScrimRole,
   type ScrimSession,
 } from '@/lib/scrimDatabase';
+import {
+  listArchivedScrimPlayerKeys,
+  setScrimPlayerArchived,
+} from '@/lib/scrimPlayerArchive';
 import styles from './PlayerPerformance.module.css';
 
 interface PlayerPerformanceProps {
   sessions: ScrimSession[];
+  access?: ScrimAccess | null;
 }
+
+type RosterView = 'main' | 'archived' | 'all';
 
 interface RecentGame {
   id: string;
@@ -128,11 +136,98 @@ const HERO_VISUALS = new Map(
   ]),
 );
 
-export default function PlayerPerformance({ sessions }: PlayerPerformanceProps) {
+export default function PlayerPerformance({
+  sessions,
+  access,
+}: PlayerPerformanceProps) {
   const profiles = useMemo(() => buildPlayerProfiles(sessions), [sessions]);
+  const [archivedKeys, setArchivedKeys] = useState<string[]>([]);
   const [selectedKey, setSelectedKey] = useState('');
+  const [rosterView, setRosterView] = useState<RosterView>('main');
+  const [archiveBusyKey, setArchiveBusyKey] = useState('');
+  const [archiveMessage, setArchiveMessage] = useState('');
+  const archivedKeySet = useMemo(() => new Set(archivedKeys), [archivedKeys]);
+  const mainProfiles = useMemo(
+    () => profiles.filter((profile) => !archivedKeySet.has(playerArchiveKey(profile.name))),
+    [archivedKeySet, profiles],
+  );
+  const archivedProfiles = useMemo(
+    () => profiles.filter((profile) => archivedKeySet.has(playerArchiveKey(profile.name))),
+    [archivedKeySet, profiles],
+  );
+  const visibleProfiles =
+    rosterView === 'main'
+      ? mainProfiles
+      : rosterView === 'archived'
+        ? archivedProfiles
+        : profiles;
   const activeProfile =
-    profiles.find((profile) => profile.key === selectedKey) ?? profiles[0] ?? null;
+    visibleProfiles.find((profile) => profile.key === selectedKey) ??
+    visibleProfiles[0] ??
+    null;
+  const activeProfileArchived = activeProfile
+    ? archivedKeySet.has(playerArchiveKey(activeProfile.name))
+    : false;
+
+  useEffect(() => {
+    let cancelled = false;
+
+    void listArchivedScrimPlayerKeys(access)
+      .then((keys) => {
+        if (!cancelled) setArchivedKeys(keys);
+      })
+      .catch((error: unknown) => {
+        if (cancelled) return;
+        setArchiveMessage(
+          error instanceof Error
+            ? error.message
+            : 'Player archive status could not be loaded.',
+        );
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [access]);
+
+  async function togglePlayerArchive(profile: PlayerProfile) {
+    if (access && !access.canEdit) return;
+
+    const archiveKey = playerArchiveKey(profile.name);
+    const shouldArchive = !archivedKeySet.has(archiveKey);
+    const previousKeys = archivedKeys;
+    const nextKeys = shouldArchive
+      ? [...new Set([...archivedKeys, archiveKey])]
+      : archivedKeys.filter((key) => key !== archiveKey);
+
+    setArchiveBusyKey(archiveKey);
+    setArchiveMessage('');
+    setArchivedKeys(nextKeys);
+
+    try {
+      const target = await setScrimPlayerArchived({
+        access,
+        playerKey: archiveKey,
+        displayName: profile.name,
+        role: profile.role,
+        archived: shouldArchive,
+      });
+      setArchiveMessage(
+        shouldArchive
+          ? `${profile.name} archived${target === 'cloud' ? ' for this workspace' : ' on this device'}. Historical scrim data is unchanged.`
+          : `${profile.name} restored to the main roster.`,
+      );
+    } catch (error: unknown) {
+      setArchivedKeys(previousKeys);
+      setArchiveMessage(
+        error instanceof Error
+          ? error.message
+          : 'Player roster status could not be saved.',
+      );
+    } finally {
+      setArchiveBusyKey('');
+    }
+  }
 
   return (
     <section className={styles.performance}>
@@ -142,12 +237,50 @@ export default function PlayerPerformance({ sessions }: PlayerPerformanceProps) 
           <h2>Turn box scores into player profiles.</h2>
         </div>
         <div className={styles.context}>
-          <span>{profiles.length} PLAYER PROFILES</span>
-          <small>Radar compares the current scrim roster, not every MLBB role.</small>
+          <span>{mainProfiles.length} MAIN ROSTER · {archivedProfiles.length} ARCHIVED</span>
+          <small>Archived players stay in historical scrims but leave the default view.</small>
         </div>
       </header>
 
-      {profiles.length === 0 || !activeProfile ? (
+      {profiles.length > 0 && (
+        <div className={styles.rosterToolbar}>
+          <div role="group" aria-label="Filter player roster status">
+            <button
+              type="button"
+              className={rosterView === 'main' ? styles.activeFilter : ''}
+              aria-pressed={rosterView === 'main'}
+              onClick={() => setRosterView('main')}
+            >
+              Main roster <span>{mainProfiles.length}</span>
+            </button>
+            <button
+              type="button"
+              className={rosterView === 'archived' ? styles.activeFilter : ''}
+              aria-pressed={rosterView === 'archived'}
+              onClick={() => setRosterView('archived')}
+            >
+              Archived <span>{archivedProfiles.length}</span>
+            </button>
+            <button
+              type="button"
+              className={rosterView === 'all' ? styles.activeFilter : ''}
+              aria-pressed={rosterView === 'all'}
+              onClick={() => setRosterView('all')}
+            >
+              All <span>{profiles.length}</span>
+            </button>
+          </div>
+          <small>Archive hides a profile only. It never deletes games or box scores.</small>
+        </div>
+      )}
+
+      {archiveMessage && (
+        <p className={styles.archiveMessage} role="status">
+          {archiveMessage}
+        </p>
+      )}
+
+      {profiles.length === 0 ? (
         <div className={styles.empty}>
           <span>NO SAMPLE YET</span>
           <h3>Player profiles will build themselves.</h3>
@@ -156,10 +289,24 @@ export default function PlayerPerformance({ sessions }: PlayerPerformanceProps) 
             hero-pool evidence will appear here automatically.
           </p>
         </div>
+      ) : !activeProfile ? (
+        <div className={styles.empty}>
+          <span>{rosterView === 'archived' ? 'ARCHIVE EMPTY' : 'NO MAIN ROSTER'}</span>
+          <h3>
+            {rosterView === 'archived'
+              ? 'No players have been archived.'
+              : 'Every recorded player is currently archived.'}
+          </h3>
+          <p>
+            Use the roster filters above to view another group or restore a player.
+          </p>
+        </div>
       ) : (
         <>
           <nav className={styles.playerPicker} aria-label="Choose player profile">
-            {profiles.map((profile) => (
+            {visibleProfiles.map((profile) => {
+              const archived = archivedKeySet.has(playerArchiveKey(profile.name));
+              return (
               <button
                 type="button"
                 key={profile.key}
@@ -172,12 +319,20 @@ export default function PlayerPerformance({ sessions }: PlayerPerformanceProps) 
                 <small>
                   {profile.games} games · {profile.wins}-{profile.games - profile.wins}
                 </small>
-                <b>{profile.kda.toFixed(1)} KDA</b>
+                <b>{archived ? 'ARCHIVED' : `${profile.kda.toFixed(1)} KDA`}</b>
               </button>
-            ))}
+              );
+            })}
           </nav>
 
-          <PlayerProfileView profile={activeProfile} profiles={profiles} />
+          <PlayerProfileView
+            profile={activeProfile}
+            profiles={mainProfiles.length > 0 ? mainProfiles : profiles}
+            archived={activeProfileArchived}
+            canManage={!access || access.canEdit}
+            archiveBusy={archiveBusyKey === playerArchiveKey(activeProfile.name)}
+            onToggleArchive={() => void togglePlayerArchive(activeProfile)}
+          />
         </>
       )}
     </section>
@@ -187,9 +342,17 @@ export default function PlayerPerformance({ sessions }: PlayerPerformanceProps) 
 function PlayerProfileView({
   profile,
   profiles,
+  archived,
+  canManage,
+  archiveBusy,
+  onToggleArchive,
 }: {
   profile: PlayerProfile;
   profiles: PlayerProfile[];
+  archived: boolean;
+  canManage: boolean;
+  archiveBusy: boolean;
+  onToggleArchive: () => void;
 }) {
   const radarMetrics = buildRadarMetrics(profile, profiles);
   const topHero = profile.heroPool[0];
@@ -210,10 +373,26 @@ function PlayerProfileView({
             </p>
           </div>
         </div>
-        <div className={styles.sampleBadge}>
-          <span>CURRENT SAMPLE</span>
-          <strong>{profile.games}</strong>
-          <small>scrim games</small>
+        <div className={styles.profileControls}>
+          <div className={styles.sampleBadge}>
+            <span>{archived ? 'ARCHIVED SAMPLE' : 'CURRENT SAMPLE'}</span>
+            <strong>{profile.games}</strong>
+            <small>scrim games</small>
+          </div>
+          {canManage && (
+            <button
+              type="button"
+              className={archived ? styles.restoreButton : styles.archiveButton}
+              disabled={archiveBusy}
+              onClick={onToggleArchive}
+            >
+              {archiveBusy
+                ? 'Saving…'
+                : archived
+                  ? 'Restore to main roster'
+                  : 'Archive player'}
+            </button>
+          )}
         </div>
       </header>
 
@@ -666,6 +845,10 @@ function normalizeName(value: string) {
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, ' ')
     .trim();
+}
+
+function playerArchiveKey(name: string) {
+  return normalizeName(name);
 }
 
 function heroVisual(name: string) {
