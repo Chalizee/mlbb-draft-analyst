@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import {
   useEffect,
   useMemo,
@@ -958,6 +959,12 @@ export default function ScrimsPage() {
                 <button className="add-game-button" type="button" onClick={() => addGame()}>
                   <Glyph name="plus" size={16} /> Add game
                 </button>
+              )}
+              {!readOnly && !liveMode && activeGame && !waitingForInput &&
+                (saveState === 'Saved online' || saveState === 'Local backup') && (
+                <Link className="staff-review-link" href={'/staff#game='+encodeURIComponent(activeGame.id)}>
+                  <Glyph name="team" size={16} /> Review game
+                </Link>
               )}
             </div>
             {!readOnly && !liveMode && activeGame && (
