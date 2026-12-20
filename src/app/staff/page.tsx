@@ -1,0 +1,259 @@
+'use client';
+
+import { useEffect, useRef, useState } from 'react';
+import Link from 'next/link';
+import ChalizeMark, { Glyph } from '@/components/ChalizeMark';
+import {
+  listScrimSessions,
+  resolveScrimAccess,
+  type ScrimAccess,
+  type ScrimSession,
+} from '@/lib/scrimDatabase';
+import { canCoach, concepts, monday, roles, todayMYT, type Item } from '@/lib/coaching';
+import { loadCoaching, saveCoaching } from '@/lib/coachingStore';
+import { Blank, type Board, type Tab, tabs } from './ui';
+import { ReviewRoom } from './review';
+import { Training } from './training';
+import { Tracker, Retest } from './tracker';
+import { MatchDay } from './brief';
+import './staff.css';
+
+type Seed = {
+  access: ScrimAccess;
+  items: Item[];
+  sessions: ScrimSession[];
+  today: string;
+  initial: string;
+};
+
+export default function StaffPage() {
+  const [seed, setSeed] = useState<Seed>();
+  const [error, setError] = useState('');
+  const [blocked, setBlocked] = useState(false);
+  useEffect(() => {
+    let disposed = false;
+    async function start() {
+      const access = await resolveScrimAccess();
+      if (!canCoach(access)) {
+        if (!disposed) setBlocked(true);
+        return;
+      }
+      const [sessions, items] = await Promise.all([listScrimSessions(access), loadCoaching(access)]);
+      const initial = new URLSearchParams(location.hash.slice(1)).get('game') || '';
+      if (!disposed) setSeed({ access, sessions, items, today: todayMYT(), initial });
+    }
+    start().catch(() => {
+      if (!disposed) setError('Data belum bisa dimuat. Periksa koneksi atau akses tim.');
+    });
+    return () => {
+      disposed = true;
+    };
+  }, []);
+  if (seed) return <Workspace seed={seed} />;
+  return (
+    <div className="scrim-page cs">
+      <Blank title={blocked ? 'Khusus staf' : error || 'Membuka Staff Room…'}>
+        {blocked ? (
+          <>
+            <p>Hanya owner dan editor workspace yang bisa membaca evaluasi.</p>
+            <Link href="/scrims">Kembali ke Scrims</Link>
+          </>
+        ) : error ? (
+          <button onClick={() => location.reload()}>Coba lagi</button>
+        ) : null}
+      </Blank>
+    </div>
+  );
+}
+
+function Workspace({ seed }: { seed: Seed }) {
+  const [items, setItems] = useState(seed.items);
+  const [week, setWeek] = useState(monday(seed.today));
+  const [tab, setTab] = useState<Tab>(tabs[0]);
+  const [jump, setJump] = useState(seed.initial);
+  const [saving, setSaving] = useState(false);
+  const [notice, setNotice] = useState('');
+  const [problem, setProblem] = useState('');
+  const dirty = useRef(false);
+  const lock = useRef(false);
+  useEffect(() => {
+    if (!notice) return;
+    const timer = window.setTimeout(() => setNotice(''), 3500);
+    return () => window.clearTimeout(timer);
+  }, [notice]);
+  const plans = items.filter((i) => i.kind === 'plan');
+  const plan = plans.find((p) => p.week === week);
+  const reviews = items
+    .filter((i) => i.kind === 'review')
+    .sort(
+      (a, b) => b.moment.date.localeCompare(a.moment.date) || b.updatedAt.localeCompare(a.updatedAt),
+    );
+  const briefs = items.filter((i) => i.kind === 'brief').sort((a, b) => b.date.localeCompare(a.date));
+  const topics = [
+    ...new Set([...plans.map((p) => p.topic), ...reviews.map((r) => r.topic), ...concepts]),
+  ];
+  const people = [
+    ...new Set([
+      ...roles,
+      ...reviews.map((r) => r.who),
+      ...seed.sessions
+        .slice(0, 20)
+        .flatMap((s) => s.games.flatMap((g) => (g.players ?? []).map((p) => p.playerName)))
+        .filter(Boolean),
+    ]),
+  ];
+
+  useEffect(() => {
+    function warn(e: BeforeUnloadEvent) {
+      if (dirty.current || lock.current) {
+        e.preventDefault();
+        e.returnValue = '';
+      }
+    }
+    function follow(e: MouseEvent) {
+      if (!(e.target instanceof Element) || !e.target.closest('a,.account-foot button')) return;
+      if (
+        lock.current ||
+        (dirty.current && !window.confirm('Tinggalkan perubahan yang belum disimpan?'))
+      ) {
+        e.preventDefault();
+        e.stopPropagation();
+      } else dirty.current = false;
+    }
+    window.addEventListener('beforeunload', warn);
+    document.addEventListener('click', follow, true);
+    return () => {
+      window.removeEventListener('beforeunload', warn);
+      document.removeEventListener('click', follow, true);
+    };
+  }, []);
+  function leave() {
+    if (lock.current || (dirty.current && !window.confirm('Tinggalkan perubahan yang belum disimpan?')))
+      return false;
+    dirty.current = false;
+    setNotice('');
+    setProblem('');
+    return true;
+  }
+  async function edit(item: Item) {
+    if (lock.current) return false;
+    lock.current = true;
+    setSaving(true);
+    setProblem('');
+    setNotice('');
+    try {
+      const updated = await saveCoaching(seed.access, item);
+      setItems((all) => [updated, ...all.filter((i) => i.id !== updated.id)]);
+      dirty.current = false;
+      setNotice(seed.access.mode === 'cloud' ? 'Tersimpan di workspace' : 'Tersimpan di browser ini');
+      return true;
+    } catch (e) {
+      setProblem(e instanceof Error ? e.message : 'Gagal menyimpan. Coba lagi.');
+      return false;
+    } finally {
+      lock.current = false;
+      setSaving(false);
+    }
+  }
+  const board: Board = {
+    sessions: seed.sessions,
+    plans,
+    reviews,
+    briefs,
+    week,
+    plan,
+    today: seed.today,
+    jump,
+    saving,
+    edit,
+    leave,
+    change() {
+      dirty.current = true;
+      setNotice('');
+      setProblem('');
+    },
+    setWeek(d) {
+      const w = monday(d);
+      if (w !== week && leave()) setWeek(w);
+    },
+    go(next, id = '') {
+      if (leave()) {
+        if (next === 'Training Plan' && id) setWeek(monday(id));
+        setJump(id);
+        setTab(next);
+        window.scrollTo(0, 0);
+      }
+    },
+  };
+  const icons = ['input', 'sessions', 'target', 'resume', 'trophy'] as const;
+  return (
+    <div className="page-wrap scrim-page cs">
+      <header className="scrim-header">
+        <div>
+          <p className="eyebrow">
+            <i aria-hidden="true" />
+            SRG Academy
+          </p>
+          <h1>
+            Staff <em>Room</em>
+          </h1>
+          <div className="save-indicator">
+            <i />
+            <span>{seed.access.mode === 'cloud' ? 'Private staff' : 'Local mode'}</span>
+            <small>MYT</small>
+          </div>
+        </div>
+        <div className="team-art" aria-hidden="true">
+          <ChalizeMark width={150} />
+        </div>
+      </header>
+      <nav className="scrim-tabs" aria-label="Staff Room">
+        {tabs.map((t, i) => (
+          <button
+            type="button"
+            key={t}
+            className={t === tab ? 'active' : ''}
+            aria-pressed={t === tab}
+            onClick={() => {
+              if (t !== tab) board.go(t);
+            }}
+          >
+            <Glyph name={icons[i]} size={17} />
+            {t}
+          </button>
+        ))}
+      </nav>
+      <datalist id="cs-topics">
+        {topics.map((t) => (
+          <option value={t} key={t} />
+        ))}
+      </datalist>
+      <datalist id="cs-people">
+        {people.map((t) => (
+          <option value={t} key={t} />
+        ))}
+      </datalist>
+      {(notice || problem) && (
+        <div className="cs-toast" role={problem ? 'alert' : 'status'}>
+          {problem || notice}
+          <button
+            aria-label="Tutup pesan"
+            onClick={() => {
+              setProblem('');
+              setNotice('');
+            }}
+          >
+            ×
+          </button>
+        </div>
+      )}
+      <fieldset className="cs-body" disabled={saving}>
+        {tab === 'Review scrim' && <ReviewRoom board={board} />}
+        {tab === 'Training Plan' && <Training key={week + ':' + (plan?.revision || 0)} board={board} />}
+        {tab === 'Mistake Tracker' && <Tracker board={board} />}
+        {tab === 'Uji ulang' && <Retest board={board} />}
+        {tab === 'Match day' && <MatchDay board={board} />}
+      </fieldset>
+    </div>
+  );
+}

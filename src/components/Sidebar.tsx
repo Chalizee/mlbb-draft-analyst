@@ -14,6 +14,7 @@ const navItems = [
   { href: '/', label: 'Overview', icon: 'overview' },
   { href: '/scouting', label: 'Scouting', icon: 'scout' },
   { href: '/scrims', label: 'Scrims', icon: 'scrims' },
+  { href: '/staff', label: 'Staff Room', icon: 'team' },
 ] as const;
 
 export default function Sidebar() {

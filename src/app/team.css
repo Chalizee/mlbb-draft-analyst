@@ -438,3 +438,25 @@ button:focus-visible, a:focus-visible, select:focus-visible {
   .game-tools > button { font-size: 11px; }
   .scrim-metric { padding: 12px; }
 }
+
+.staff-review-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 8px 12px;
+  min-height: 42px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #ebeaf0;
+  border-radius: 8px;
+  background: #1a1a20;
+  border: 1px solid var(--line-bright);
+}
+.staff-review-link:hover { border-color: var(--accent); }
+.staff-review-link svg { color: var(--accent); }
+@media (max-width: 560px) {
+  .mobile-header nav { width:100%; justify-content:space-between; }
+  .mobile-header nav a { padding-block: 5px; }
+  .mobile-header { flex-direction:column; align-items:flex-start; gap:3px; padding-block:6px; }
+}
