@@ -1,5 +1,6 @@
 'use client';
 
+import ChalizeMark, { Glyph } from './ChalizeMark';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
@@ -10,10 +11,10 @@ import {
 } from '@/lib/supabase/config';
 
 const navItems = [
-  { href: '/', label: 'Overview', icon: '01' },
-  { href: '/scouting', label: 'Scouting', icon: '02' },
-  { href: '/scrims', label: 'Scrims', icon: '03' },
-];
+  { href: '/', label: 'Overview', icon: 'overview' },
+  { href: '/scouting', label: 'Scouting', icon: 'scout' },
+  { href: '/scrims', label: 'Scrims', icon: 'scrims' },
+] as const;
 
 export default function Sidebar() {
   const pathname = usePathname();
@@ -60,10 +61,10 @@ export default function Sidebar() {
     <>
       <aside className="app-sidebar">
         <Link href="/" className="brand-block" aria-label="Chalize Scouting home">
-          <span>C</span>
+          <span><ChalizeMark /></span>
           <div>
             <strong>CHALIZE</strong>
-            <small>MLBB SCOUTING</small>
+            <small>SRG ACADEMY</small>
           </div>
         </Link>
 
@@ -75,9 +76,10 @@ export default function Sidebar() {
               <Link
                 key={item.href}
                 href={item.href}
+                aria-current={active ? 'page' : undefined}
                 className={active ? 'nav-link active' : 'nav-link'}
               >
-                <span>{item.icon}</span>
+                <span><Glyph name={item.icon} size={19} /></span>
                 <strong>{item.label}</strong>
               </Link>
             );
@@ -113,7 +115,7 @@ export default function Sidebar() {
 
       <header className="mobile-header">
         <Link href="/" className="mobile-brand">
-          <span>C</span>
+          <span><ChalizeMark /></span>
           <strong>CHALIZE</strong>
         </Link>
         <nav aria-label="Mobile navigation">
@@ -121,6 +123,7 @@ export default function Sidebar() {
             <Link
               key={item.href}
               href={item.href}
+              aria-current={pathname === item.href ? 'page' : undefined}
               className={pathname === item.href ? 'active' : ''}
             >
               {item.label}

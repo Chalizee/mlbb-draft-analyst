@@ -1,5 +1,6 @@
 'use client';
 
+import ChalizeMark from './ChalizeMark';
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
 import {
   isPrivateWorkspaceEnabled,
@@ -73,7 +74,7 @@ function WorkspaceLoading() {
   return (
     <main className={styles.page}>
       <section className={styles.loadingCard}>
-        <span className={styles.brandMark}>C</span>
+        <span className={styles.brandMark}><ChalizeMark /></span>
         <p>CHALIZE PRIVATE WORKSPACE</p>
         <div className={styles.loadingLine}><i /></div>
         <small>Checking this device…</small>
@@ -102,7 +103,7 @@ function PrivateWorkspaceGate({ error }: { error: string }) {
     <main className={styles.page}>
       <section className={styles.gateCard}>
         <header className={styles.brand}>
-          <span>C</span>
+          <span><ChalizeMark /></span>
           <div>
             <strong>CHALIZE</strong>
             <small>MLBB TEAM INTELLIGENCE</small>
@@ -111,10 +112,9 @@ function PrivateWorkspaceGate({ error }: { error: string }) {
 
         <div className={styles.copy}>
           <p>PRIVATE WORKSPACE</p>
-          <h1>Open the team link once.</h1>
+          <h1>Team access</h1>
           <span>
-            Tidak perlu email atau password. Paste private link dari owner untuk
-            menghubungkan perangkat ini ke data tim.
+            Masukkan link pribadi atau kode akses dari pemilik tim untuk menghubungkan perangkat ini.
           </span>
         </div>
 

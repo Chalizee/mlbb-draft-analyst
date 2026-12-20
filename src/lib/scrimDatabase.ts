@@ -101,6 +101,8 @@ export interface ScrimLiveClock {
 }
 
 export interface ScrimLiveEvent {
+  /** Undo removes only the timestamp when results or manual totals own the count. */
+  timelineOnly?: boolean;
   id: string;
   type: ScrimLiveEventType;
   elapsedSeconds: number;

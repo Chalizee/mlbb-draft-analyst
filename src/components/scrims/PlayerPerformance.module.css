@@ -57,7 +57,7 @@
   border: 1px dashed var(--line-bright);
   border-radius: 16px;
   background:
-    radial-gradient(circle at 50% 25%, rgba(186, 252, 82, 0.06), transparent 42%),
+    radial-gradient(circle at 50% 25%, rgba(var(--brand-rgb), 0.06), transparent 42%),
     var(--surface);
   padding: 42px;
   text-align: center;
@@ -129,8 +129,8 @@
 
 .rosterToolbar button:hover,
 .rosterToolbar .activeFilter {
-  border-color: rgba(186, 252, 82, 0.25);
-  background: rgba(186, 252, 82, 0.07);
+  border-color: rgba(var(--brand-rgb), 0.25);
+  background: rgba(var(--brand-rgb), 0.07);
   color: var(--accent);
 }
 
@@ -143,9 +143,9 @@
 
 .archiveMessage {
   margin: 0 0 12px;
-  border: 1px solid rgba(186, 252, 82, 0.2);
+  border: 1px solid rgba(var(--brand-rgb), 0.2);
   border-radius: 9px;
-  background: rgba(186, 252, 82, 0.045);
+  background: rgba(var(--brand-rgb), 0.045);
   padding: 10px 12px;
   color: var(--muted);
   font-size: 9px;
@@ -193,13 +193,13 @@
 
 .playerPicker button:hover,
 .playerPicker .activePlayer {
-  background: rgba(186, 252, 82, 0.035);
+  background: rgba(var(--brand-rgb), 0.035);
   color: var(--text);
 }
 
 .playerPicker .activePlayer::after {
-  background: var(--accent);
-  box-shadow: 0 0 13px rgba(186, 252, 82, 0.35);
+  background: var(--brand);
+  box-shadow: 0 0 13px rgba(var(--brand-rgb), 0.35);
 }
 
 .playerPicker button > span {
@@ -235,7 +235,7 @@
   border: 1px solid var(--line);
   border-radius: 16px;
   background:
-    radial-gradient(circle at 9% 0%, rgba(186, 252, 82, 0.055), transparent 24rem),
+    radial-gradient(circle at 9% 0%, rgba(var(--brand-rgb), 0.055), transparent 24rem),
     var(--surface);
   overflow: hidden;
 }
@@ -269,19 +269,19 @@
   height: 78px;
   flex: 0 0 auto;
   place-items: center;
-  border: 1px solid rgba(186, 252, 82, 0.32);
+  border: 1px solid rgba(var(--brand-rgb), 0.32);
   border-radius: 22px;
   background:
-    linear-gradient(135deg, rgba(186, 252, 82, 0.15), rgba(186, 252, 82, 0.025)),
+    linear-gradient(135deg, rgba(var(--brand-rgb), 0.15), rgba(var(--brand-rgb), 0.025)),
     var(--bg);
   color: var(--accent);
   font: 600 24px var(--font-mono);
-  box-shadow: inset 0 0 32px rgba(186, 252, 82, 0.04);
+  box-shadow: inset 0 0 32px rgba(var(--brand-rgb), 0.04);
 }
 
 .roleBadge {
   display: inline-flex;
-  border: 1px solid rgba(186, 252, 82, 0.28);
+  border: 1px solid rgba(var(--brand-rgb), 0.28);
   border-radius: 99px;
   padding: 4px 8px;
   color: var(--accent);
@@ -345,8 +345,8 @@
 }
 
 .restoreButton {
-  border: 1px solid rgba(186, 252, 82, 0.28);
-  background: rgba(186, 252, 82, 0.07);
+  border: 1px solid rgba(var(--brand-rgb), 0.28);
+  background: rgba(var(--brand-rgb), 0.07);
   color: var(--accent);
 }
 
@@ -407,7 +407,7 @@
 .sectionCard {
   border: 1px solid var(--line);
   border-radius: 13px;
-  background: rgba(9, 11, 10, 0.62);
+  background: rgba(10, 10, 13, 0.62);
 }
 
 .radarCard,
@@ -463,7 +463,7 @@
 
 .radarGrid,
 .radarOuter {
-  fill: rgba(186, 252, 82, 0.008);
+  fill: rgba(var(--brand-rgb), 0.008);
   stroke: var(--line);
   stroke-width: 1;
 }
@@ -482,10 +482,10 @@
 }
 
 .radarArea {
-  fill: rgba(186, 252, 82, 0.15);
+  fill: rgba(var(--brand-rgb), 0.15);
   stroke: var(--accent);
   stroke-width: 2;
-  filter: drop-shadow(0 0 8px rgba(186, 252, 82, 0.16));
+  filter: drop-shadow(0 0 8px rgba(var(--brand-rgb), 0.16));
 }
 
 .radarPoint {
@@ -555,8 +555,8 @@
   display: block;
   height: 100%;
   border-radius: inherit;
-  background: linear-gradient(90deg, rgba(186, 252, 82, 0.35), var(--accent));
-  box-shadow: 0 0 12px rgba(186, 252, 82, 0.16);
+  background: linear-gradient(90deg, rgba(var(--brand-rgb), 0.35), var(--accent));
+  box-shadow: 0 0 12px rgba(var(--brand-rgb), 0.16);
 }
 
 .metricBar small {
@@ -586,7 +586,7 @@
 }
 
 .heroCard:hover {
-  border-color: rgba(186, 252, 82, 0.25);
+  border-color: rgba(var(--brand-rgb), 0.25);
   transform: translateY(-1px);
 }
 
@@ -604,7 +604,7 @@
 }
 
 .heroAvatar {
-  border-color: rgba(186, 252, 82, 0.22) !important;
+  border-color: rgba(var(--brand-rgb), 0.22) !important;
 }
 
 .heroCardHead > div {
@@ -729,7 +729,7 @@
 }
 
 .win {
-  background: rgba(186, 252, 82, 0.09);
+  background: rgba(var(--brand-rgb), 0.09);
   color: var(--accent);
 }
 

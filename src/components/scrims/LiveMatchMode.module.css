@@ -3,9 +3,9 @@
   align-items: center;
   justify-content: center;
   gap: 9px;
-  border: 1px solid rgba(186, 252, 82, 0.38);
+  border: 1px solid rgba(var(--brand-rgb), 0.38);
   border-radius: 9px;
-  background: rgba(186, 252, 82, 0.08);
+  background: rgba(var(--brand-rgb), 0.08);
   padding: 10px 14px;
   color: var(--accent);
   font-size: 10px;
@@ -18,8 +18,8 @@
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: var(--accent);
-  box-shadow: 0 0 10px rgba(186, 252, 82, 0.75);
+  background: var(--brand);
+  box-shadow: 0 0 10px rgba(var(--brand-rgb), 0.75);
 }
 
 .liveShell {
@@ -36,9 +36,9 @@
   align-items: center;
   justify-content: space-between;
   gap: 18px;
-  border: 1px solid rgba(186, 252, 82, 0.24);
+  border: 1px solid rgba(var(--brand-rgb), 0.24);
   border-radius: 13px;
-  background: rgba(12, 15, 12, 0.93);
+  background: rgba(15, 15, 18, 0.93);
   padding: 14px 16px;
   backdrop-filter: blur(16px);
 }
@@ -58,7 +58,7 @@
 .liveBadge {
   flex: 0 0 auto;
   gap: 7px;
-  border: 1px solid rgba(186, 252, 82, 0.25);
+  border: 1px solid rgba(var(--brand-rgb), 0.25);
   border-radius: 99px;
   padding: 6px 9px;
   color: var(--accent);
@@ -167,7 +167,7 @@
 }
 
 .stageTabs .activeTab {
-  background: rgba(186, 252, 82, 0.06);
+  background: rgba(var(--brand-rgb), 0.06);
   color: var(--text);
   box-shadow: inset 0 -2px 0 var(--accent);
 }
@@ -182,7 +182,7 @@
   border: 1px solid var(--line);
   border-radius: var(--radius);
   background:
-    linear-gradient(135deg, rgba(186, 252, 82, 0.018), transparent 42%),
+    linear-gradient(135deg, rgba(var(--brand-rgb), 0.018), transparent 42%),
     var(--surface);
   padding: 20px;
 }
@@ -368,10 +368,10 @@
   gap: 3px;
   width: min(100%, 380px);
   margin: 0 auto;
-  border: 1px solid rgba(186, 252, 82, 0.4);
+  border: 1px solid rgba(var(--brand-rgb), 0.4);
   border-radius: 10px;
   background:
-    radial-gradient(circle at center, rgba(186, 252, 82, 0.1), transparent 72%),
+    radial-gradient(circle at center, rgba(var(--brand-rgb), 0.1), transparent 72%),
     var(--surface);
   text-align: center;
 }
@@ -458,9 +458,9 @@
 
 .boardSlot[data-active='true'] {
   border-color: var(--accent);
-  background: rgba(186, 252, 82, 0.08);
+  background: rgba(var(--brand-rgb), 0.08);
   color: var(--text);
-  box-shadow: 0 0 0 2px rgba(186, 252, 82, 0.08), 0 0 18px rgba(186, 252, 82, 0.05);
+  box-shadow: 0 0 0 2px rgba(var(--brand-rgb), 0.08), 0 0 18px rgba(var(--brand-rgb), 0.05);
 }
 
 .boardSlot > i {
@@ -536,7 +536,7 @@
 }
 
 .heroPoolToolbar input:focus {
-  border-color: rgba(186, 252, 82, 0.55);
+  border-color: rgba(var(--brand-rgb), 0.55);
 }
 
 .heroRoleTabs {
@@ -563,16 +563,16 @@
 }
 
 .heroRoleTabs .selectedHeroRole {
-  background: rgba(186, 252, 82, 0.09);
+  background: rgba(var(--brand-rgb), 0.09);
   color: var(--accent);
   font-weight: 800;
 }
 
 .draftRecommendationBar {
   margin-top: 9px;
-  border: 1px solid rgba(186, 252, 82, 0.22);
+  border: 1px solid rgba(var(--brand-rgb), 0.22);
   border-radius: 9px;
-  background: rgba(186, 252, 82, 0.035);
+  background: rgba(var(--brand-rgb), 0.035);
   padding: 8px;
 }
 
@@ -611,7 +611,7 @@
 }
 
 .draftRecommendationBar > div > button:hover:not(:disabled) {
-  border-color: rgba(186, 252, 82, 0.5);
+  border-color: rgba(var(--brand-rgb), 0.5);
   color: var(--text);
 }
 
@@ -694,8 +694,8 @@
 }
 
 .heroGrid > button[data-recommended='true'] {
-  border-color: rgba(186, 252, 82, 0.38);
-  background: rgba(186, 252, 82, 0.055);
+  border-color: rgba(var(--brand-rgb), 0.38);
+  background: rgba(var(--brand-rgb), 0.055);
 }
 
 .heroGrid > button[data-used='true'] {
@@ -725,7 +725,7 @@
   place-items: center;
   border: 2px solid var(--bg);
   border-radius: 50%;
-  background: var(--accent);
+  background: var(--brand);
   color: var(--accent-ink);
   font: 800 6px var(--font-mono);
 }
@@ -858,10 +858,10 @@
 }
 
 .draftProgress .activeDraftStep {
-  border-color: rgba(186, 252, 82, 0.75);
-  background: rgba(186, 252, 82, 0.08);
+  border-color: rgba(var(--brand-rgb), 0.75);
+  background: rgba(var(--brand-rgb), 0.08);
   color: var(--text);
-  box-shadow: 0 0 0 2px rgba(186, 252, 82, 0.08);
+  box-shadow: 0 0 0 2px rgba(var(--brand-rgb), 0.08);
 }
 
 .nextDraftCard {
@@ -928,7 +928,7 @@
 .editNoteForm input:focus,
 .editNoteForm select:focus,
 .liveGoldGrid input:focus {
-  border-color: rgba(186, 252, 82, 0.55);
+  border-color: rgba(var(--brand-rgb), 0.55);
 }
 
 .heroSuggestions {
@@ -955,7 +955,7 @@
 
 .heroSuggestions button:hover,
 .heroSuggestions button:focus-visible {
-  border-color: rgba(186, 252, 82, 0.42);
+  border-color: rgba(var(--brand-rgb), 0.42);
   color: var(--text);
 }
 
@@ -1008,7 +1008,7 @@
 .finishBar button,
 .addNoteButton {
   border-color: var(--accent);
-  background: var(--accent);
+  background: var(--brand);
   color: var(--accent-ink);
 }
 
@@ -1083,7 +1083,7 @@
 }
 
 .consoleClock > div span,
-.playerDeathDeck > header span,
+.playerDeathDeck > header > div > span,
 .eventControlDeck > header span,
 .recentEventHeading > span,
 .goldOverlay > section > header span {
@@ -1103,7 +1103,7 @@
   align-items: center;
   justify-content: center;
   gap: 6px;
-  border-color: rgba(186, 252, 82, 0.35);
+  border-color: rgba(var(--brand-rgb), 0.35);
   color: var(--accent);
 }
 
@@ -1114,8 +1114,8 @@
   gap: 9px;
   border-color: var(--accent);
   background:
-    radial-gradient(circle at center, rgba(186, 252, 82, 0.19), transparent 75%),
-    rgba(186, 252, 82, 0.06);
+    radial-gradient(circle at center, rgba(var(--brand-rgb), 0.19), transparent 75%),
+    rgba(var(--brand-rgb), 0.06);
   padding: 10px 14px;
   color: var(--accent);
   cursor: pointer;
@@ -1132,7 +1132,7 @@
   height: 17px;
   border: 3px solid currentColor;
   border-radius: 50%;
-  box-shadow: 0 0 17px rgba(186, 252, 82, 0.35);
+  box-shadow: 0 0 17px rgba(var(--brand-rgb), 0.35);
 }
 
 .consoleMarker > span {
@@ -1252,12 +1252,12 @@
   gap: 3px;
 }
 
-.playerDeathDeck > header strong,
+.playerDeathDeck > header > div > strong,
 .eventControlDeck > header strong {
   font-size: 9px;
 }
 
-.playerDeathDeck > header small,
+.playerDeathDeck > header > div > small,
 .eventControlDeck > header small {
   color: var(--dim);
   font: 500 6px var(--font-mono);
@@ -1269,9 +1269,9 @@
 }
 
 .editLineupButton {
-  border: 1px solid rgba(186, 252, 82, 0.28);
+  border: 1px solid rgba(var(--brand-rgb), 0.28);
   border-radius: 7px;
-  background: rgba(186, 252, 82, 0.055);
+  background: rgba(var(--brand-rgb), 0.055);
   padding: 7px 9px;
   color: var(--accent);
   font: 600 6px var(--font-mono);
@@ -1430,8 +1430,8 @@
   grid-column: 1 / span 2;
   grid-row: 1;
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-  border-color: rgba(186, 252, 82, 0.42);
-  background: rgba(186, 252, 82, 0.07);
+  border-color: rgba(var(--brand-rgb), 0.42);
+  background: rgba(var(--brand-rgb), 0.07);
   color: var(--accent);
 }
 
@@ -1497,7 +1497,7 @@
 }
 
 .consoleResultSwitch .selectedResult[data-result='win'] {
-  background: rgba(186, 252, 82, 0.09);
+  background: rgba(var(--brand-rgb), 0.09);
   color: var(--accent);
 }
 
@@ -1594,14 +1594,14 @@
   z-index: 30;
   display: grid;
   place-items: center;
-  background: rgba(4, 6, 5, 0.82);
+  background: rgba(5, 5, 8, 0.82);
   padding: 18px;
   backdrop-filter: blur(10px);
 }
 
 .goldOverlay > section {
   width: min(760px, 100%);
-  border: 1px solid rgba(186, 252, 82, 0.32);
+  border: 1px solid rgba(var(--brand-rgb), 0.32);
   border-radius: 13px;
   background: var(--surface);
   padding: 16px;
@@ -1678,8 +1678,8 @@
 }
 
 .goldMinuteTabs .activeGoldMinute {
-  border-color: rgba(186, 252, 82, 0.5);
-  background: rgba(186, 252, 82, 0.07);
+  border-color: rgba(var(--brand-rgb), 0.5);
+  background: rgba(var(--brand-rgb), 0.07);
   color: var(--accent);
 }
 
@@ -1792,7 +1792,7 @@
 }
 
 .quickGoldForm output[data-tone='even'] {
-  border-color: rgba(186, 252, 82, 0.28);
+  border-color: rgba(var(--brand-rgb), 0.28);
   color: var(--accent);
 }
 
@@ -1825,7 +1825,7 @@
 
 .quickGoldForm > footer .saveGoldButton {
   border-color: var(--accent);
-  background: var(--accent);
+  background: var(--brand);
   color: var(--accent-ink);
 }
 
@@ -1885,14 +1885,14 @@
   z-index: 40;
   display: grid;
   place-items: center;
-  background: rgba(4, 6, 5, 0.9);
+  background: rgba(5, 5, 8, 0.9);
   padding: 18px;
   backdrop-filter: blur(12px);
 }
 
 .lineupOverlay > section {
   width: min(980px, 100%);
-  border: 1px solid rgba(186, 252, 82, 0.34);
+  border: 1px solid rgba(var(--brand-rgb), 0.34);
   border-radius: 14px;
   background: var(--surface);
   padding: 16px;
@@ -2006,7 +2006,7 @@
 
 .lineupOverlay .primaryLineupAction {
   border-color: var(--accent);
-  background: var(--accent);
+  background: var(--brand);
   color: var(--accent-ink);
 }
 
@@ -2070,7 +2070,7 @@
 }
 
 .clockCard .clockToggle {
-  border-color: rgba(186, 252, 82, 0.4);
+  border-color: rgba(var(--brand-rgb), 0.4);
   color: var(--accent);
   font-weight: 800;
 }
@@ -2090,9 +2090,9 @@
   display: grid;
   align-content: start;
   gap: 9px;
-  border-color: rgba(186, 252, 82, 0.28);
+  border-color: rgba(var(--brand-rgb), 0.28);
   background:
-    radial-gradient(circle at 50% 30%, rgba(186, 252, 82, 0.1), transparent 68%),
+    radial-gradient(circle at 50% 30%, rgba(var(--brand-rgb), 0.1), transparent 68%),
     var(--bg);
 }
 
@@ -2115,13 +2115,13 @@
   min-height: 75px;
   border: 1px solid var(--accent);
   border-radius: 10px;
-  background: var(--accent);
+  background: var(--brand);
   padding: 12px 14px;
   color: var(--accent-ink);
   font-size: 11px;
   font-weight: 900;
   cursor: pointer;
-  box-shadow: 0 10px 30px rgba(186, 252, 82, 0.08);
+  box-shadow: 0 10px 30px rgba(var(--brand-rgb), 0.08);
 }
 
 .momentCard > button:active {
@@ -2195,7 +2195,7 @@
 }
 
 .resultSwitch .selectedResult[data-result='win'] {
-  background: rgba(186, 252, 82, 0.09);
+  background: rgba(var(--brand-rgb), 0.09);
   color: var(--accent);
 }
 
@@ -2208,7 +2208,7 @@
   margin-top: 10px;
   border: 1px solid var(--line);
   border-radius: 11px;
-  background: rgba(9, 11, 10, 0.55);
+  background: rgba(10, 10, 13, 0.55);
   padding: 16px;
 }
 
@@ -2344,9 +2344,9 @@
 .finishBar {
   align-items: center;
   margin-top: 10px;
-  border: 1px solid rgba(186, 252, 82, 0.22);
+  border: 1px solid rgba(var(--brand-rgb), 0.22);
   border-radius: 11px;
-  background: rgba(186, 252, 82, 0.04);
+  background: rgba(var(--brand-rgb), 0.04);
   padding: 13px 15px;
 }
 
@@ -2434,8 +2434,8 @@
 }
 
 .categoryChips .selectedCategory {
-  border-color: rgba(186, 252, 82, 0.42);
-  background: rgba(186, 252, 82, 0.08);
+  border-color: rgba(var(--brand-rgb), 0.42);
+  background: rgba(var(--brand-rgb), 0.08);
   color: var(--accent);
 }
 
@@ -2544,7 +2544,7 @@
 }
 
 .noteTimeline > article > span[data-category='good play'] {
-  border-color: rgba(186, 252, 82, 0.24);
+  border-color: rgba(var(--brand-rgb), 0.24);
   color: var(--accent);
 }
 
@@ -2645,9 +2645,9 @@
 
 .reviewNotes .reviewMarker {
   align-items: center;
-  border: 1px solid rgba(186, 252, 82, 0.15);
+  border: 1px solid rgba(var(--brand-rgb), 0.15);
   border-radius: 8px;
-  background: rgba(186, 252, 82, 0.035);
+  background: rgba(var(--brand-rgb), 0.035);
   padding: 8px;
 }
 
@@ -2670,7 +2670,7 @@
 }
 
 .reviewMarker input:focus {
-  border-color: rgba(186, 252, 82, 0.55);
+  border-color: rgba(var(--brand-rgb), 0.55);
 }
 
 .reviewMarker button {
@@ -2821,7 +2821,7 @@
     margin-bottom: 5px;
   }
 
-  .playerDeathDeck > header strong,
+  .playerDeathDeck > header > div > strong,
   .eventControlDeck > header strong {
     font-size: 7px;
   }
@@ -3527,13 +3527,13 @@
     margin-bottom: 4px;
   }
 
-  .liveShell[data-stage='game'] .playerDeathDeck > header span,
+  .liveShell[data-stage='game'] .playerDeathDeck > header > div > span,
   .liveShell[data-stage='game'] .eventControlDeck > header span,
-  .liveShell[data-stage='game'] .playerDeathDeck > header small {
+  .liveShell[data-stage='game'] .playerDeathDeck > header > div > small {
     display: none;
   }
 
-  .liveShell[data-stage='game'] .playerDeathDeck > header strong,
+  .liveShell[data-stage='game'] .playerDeathDeck > header > div > strong,
   .liveShell[data-stage='game'] .eventControlDeck > header strong {
     font-size: 6px;
   }
@@ -3813,13 +3813,13 @@
     margin-bottom: 3px;
   }
 
-  .liveShell[data-stage='game'] .playerDeathDeck > header span,
+  .liveShell[data-stage='game'] .playerDeathDeck > header > div > span,
   .liveShell[data-stage='game'] .eventControlDeck > header span,
-  .liveShell[data-stage='game'] .playerDeathDeck > header small {
+  .liveShell[data-stage='game'] .playerDeathDeck > header > div > small {
     display: none;
   }
 
-  .liveShell[data-stage='game'] .playerDeathDeck > header strong,
+  .liveShell[data-stage='game'] .playerDeathDeck > header > div > strong,
   .liveShell[data-stage='game'] .eventControlDeck > header strong {
     font-size: 5px;
   }
@@ -4407,7 +4407,7 @@
     margin: 0;
     border-radius: 6px;
     padding: 5px 7px;
-    background: rgba(12, 15, 12, 0.96);
+    background: rgba(15, 15, 18, 0.96);
     font-size: 8px;
     pointer-events: none;
   }
@@ -4843,8 +4843,17 @@
     margin: 0;
     border-radius: 5px;
     padding: 4px 6px;
-    background: rgba(12, 15, 12, 0.96);
+    background: rgba(15, 15, 18, 0.96);
     font-size: 7px;
     pointer-events: none;
   }
+}
+
+/* Keep observer controls visible on compact consoles. */
+.liveShell .playerDeathDeck > header { align-items:center; }
+.liveShell .editLineupButton { min-height: 30px; font-size: 10px; }
+@media (max-width: 760px) {
+  .liveShell[data-stage='game'] .playerDeathDeck > header { gap:5px; }
+  .liveShell[data-stage='game'] .playerDeathDeck > header > div > strong { font-size: 9px; }
+  .liveShell[data-stage='game'] .playerDeathDeck .editLineupButton { font-size: 9px; min-height:30px; }
 }

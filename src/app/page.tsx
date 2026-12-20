@@ -89,12 +89,11 @@ export default function HomePage() {
           <p className="eyebrow">NOW LIVE / SCRIM TRACKER</p>
           <h2>One session. Any number of games.</h2>
           <p>
-            Enter every game manually, sync it to the private team workspace,
-            and build player performance plus opponent playstyle history over time.
+            Track the observer window or review a recording. Confirm deaths and objectives, then save the timeline with your match notes.
           </p>
         </div>
         <Link className="primary-link" href="/scrims">
-          New scrim session <span>→</span>
+          Open scrim tracker <span>→</span>
         </Link>
       </section>
     </div>

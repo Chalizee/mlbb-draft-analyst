@@ -25,6 +25,7 @@ import {
   type ScrimSide,
   type ScrimSession,
 } from '@/lib/scrimDatabase';
+import ObserverAssist, { reviewPendingCapture } from './ObserverAssist';
 import styles from './LiveMatchMode.module.css';
 
 type LiveStage = 'draft' | 'game';
@@ -42,6 +43,7 @@ interface GoldDraft {
 }
 
 interface LiveMatchModeProps {
+  openObserver: boolean;
   game: ScrimGame;
   opponent: string;
   patch: string;
@@ -130,6 +132,7 @@ export function LiveModeButton({ onClick }: { onClick: () => void }) {
 }
 
 export default function LiveMatchMode({
+  openObserver,
   game,
   opponent,
   patch,
@@ -140,10 +143,12 @@ export default function LiveMatchMode({
   onFinish,
 }: LiveMatchModeProps) {
   const [stage, setStage] = useState<LiveStage>(() =>
-    completedDraftSteps(game) >= DRAFT_SEQUENCE.length ? 'game' : 'draft',
+    openObserver || completedDraftSteps(game) >= DRAFT_SEQUENCE.length ? 'game' : 'draft',
   );
 
+  const [showObserver, setShowObserver] = useState(openObserver);
   function exitToEditor() {
+    if (reviewPendingCapture()) return;
     if (game.liveClock?.startedAt) {
       onChange({
         ...game,
@@ -163,7 +168,7 @@ export default function LiveMatchMode({
           <span className={styles.liveBadge}><i /> LIVE INPUT</span>
           <div>
             <h2>Game {game.number} <b>vs {opponent || 'Opponent'}</b></h2>
-            <p>Every tap writes to this game&apos;s existing autosave payload.</p>
+            <p>Catatan manual tersimpan otomatis. Periksa hasil Auto Tracking sebelum disimpan.</p>
           </div>
         </div>
         <div className={styles.headerActions}>
@@ -178,7 +183,7 @@ export default function LiveMatchMode({
         <button
           className={stage === 'draft' ? styles.activeTab : ''}
           type="button"
-          onClick={() => setStage('draft')}
+          onClick={() => { if (!reviewPendingCapture()) { setShowObserver(false); setStage('draft'); } }}
         >
           <span>01</span>
           Live Draft
@@ -210,6 +215,7 @@ export default function LiveMatchMode({
         />
       ) : (
         <LiveGame
+          openObserver={showObserver}
           game={game}
           onChange={onChange}
           onFinish={onFinish}
@@ -599,11 +605,14 @@ function LiveDraft({
   );
 }
 
+// Do not silently discard a staged capture on Finish, Full editor or Live Draft.
 function LiveGame({
   game,
+  openObserver,
   onChange,
   onFinish,
 }: {
+  openObserver: boolean;
   game: ScrimGame;
   onChange: (game: ScrimGame) => void;
   onFinish: (game: ScrimGame) => void;
@@ -613,7 +622,7 @@ function LiveGame({
   const [goldMinute, setGoldMinute] = useState<GoldMinute | null>(null);
   const [goldDraft, setGoldDraft] = useState<GoldDraft>({ ours: '', enemy: '' });
   const [goldError, setGoldError] = useState('');
-  const [lineupOpen, setLineupOpen] = useState(() => needsDraftLineupMapping(game));
+  const [lineupOpen, setLineupOpen] = useState(() => !openObserver && needsDraftLineupMapping(game));
   const [lineupDraft, setLineupDraft] = useState<Record<string, string>>(() =>
     buildSuggestedLineup(game),
   );
@@ -654,7 +663,7 @@ function LiveGame({
 
   useEffect(() => {
     function handleShortcut(event: KeyboardEvent) {
-      if (lineupOpen || goldMinute !== null) return;
+      if (lineupOpen || goldMinute !== null || document.querySelector('dialog[data-observer][open]')) return;
       const target = event.target as HTMLElement | null;
       if (
         event.repeat ||
@@ -873,6 +882,11 @@ function LiveGame({
     const remainingEvents = events.slice(0, -1);
     const nextGame: ScrimGame = { ...game, liveEvents: remainingEvents };
 
+    if (lastEvent.timelineOnly) {
+      onChange(nextGame);
+      flashFeedback('Timestamp removed');
+      return;
+    }
     if (lastEvent.type === 'player_death') {
       nextGame.enemyKills = Math.max(0, game.enemyKills - 1);
       nextGame.players = game.players.map((player) =>
@@ -936,6 +950,7 @@ function LiveGame({
   }
 
   function finishLiveGame() {
+    if (reviewPendingCapture()) return;
     const finalElapsed = elapsedAt(normalizedClock(game.liveClock), Date.now());
     onFinish({
       ...game,
@@ -1012,6 +1027,13 @@ function LiveGame({
         <section className={styles.playerDeathDeck}>
           <header>
             <div><span>HERO DEATH KEYS</span><strong>Tap the hero portrait that died</strong></div>
+            <ObserverAssist
+              key={game.id}
+              openOnMount={openObserver}
+              game={game}
+              onChange={onChange}
+              buttonClass={styles.editLineupButton}
+            />
             <button className={styles.editLineupButton} type="button" onClick={openLineupEditor}>
               EDIT HERO LINEUP
             </button>
@@ -1567,7 +1589,7 @@ export function LiveEventReview({ events }: { events?: ScrimLiveEvent[] }) {
     <section className={styles.reviewNotes}>
       <header>
         <span>RECORDED GAME EVENTS</span>
-        <small>{ordered.length} one-tap timestamps</small>
+        <small>{ordered.length} timestamps</small>
       </header>
       <div>
         {ordered.map((event) => (
@@ -1637,7 +1659,7 @@ function firstEventOwner(
   type: 'turtle' | 'lord',
 ): ObjectiveOwner {
   return [...events]
-    .filter((event) => event.type === type && event.owner)
+    .filter((event) => event.type === type && event.owner && !event.timelineOnly)
     .sort((a, b) => a.elapsedSeconds - b.elapsedSeconds)[0]?.owner ?? 'None';
 }
 
@@ -1661,7 +1683,7 @@ function liveEventContext(event: ScrimLiveEvent, events: ScrimLiveEvent[]) {
         candidate.elapsedSeconds >= event.elapsedSeconds &&
         candidate.elapsedSeconds - event.elapsedSeconds <= 60,
     );
-    if (punishment) return `PRE-${punishment.type.toUpperCase()} DEATH`;
+    if (punishment) return `${punishment.elapsedSeconds - event.elapsedSeconds}s before enemy ${punishment.type === 'tower' ? 'turret' : punishment.type}`;
     const traded = events.some(
       (candidate) =>
         candidate.type === 'our_kill' &&

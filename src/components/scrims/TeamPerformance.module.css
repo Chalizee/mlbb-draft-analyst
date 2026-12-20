@@ -4,10 +4,15 @@
 
 .heading {
   display: flex;
+  flex-wrap: wrap;
   align-items: flex-end;
   justify-content: space-between;
   gap: 28px;
   margin: 52px 0 22px;
+}
+
+.heading > div:first-child {
+  flex: 1 1 340px;
 }
 
 .heading > div > p,
@@ -30,13 +35,14 @@
 
 .patchFilter {
   display: grid;
-  min-width: 255px;
+  min-width: 0;
   gap: 7px;
 }
 
 .filterGroup {
   display: grid;
-  grid-template-columns: repeat(2, minmax(190px, 1fr));
+  width: min(100%, 470px);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 7px 9px;
 }
 
@@ -55,6 +61,8 @@
 }
 
 .patchFilter select {
+  width: 100%;
+  min-width: 0;
   min-height: 42px;
   border: 1px solid var(--line-bright);
   border-radius: 10px;
@@ -67,8 +75,8 @@
 }
 
 .patchFilter select:focus {
-  border-color: rgba(186, 252, 82, 0.45);
-  box-shadow: 0 0 0 3px rgba(186, 252, 82, 0.06);
+  border-color: rgba(var(--brand-rgb), 0.45);
+  box-shadow: 0 0 0 3px rgba(var(--brand-rgb), 0.06);
 }
 
 .patchFilter small {
@@ -86,7 +94,7 @@
   border: 1px dashed var(--line-bright);
   border-radius: 16px;
   background:
-    radial-gradient(circle at 50% 25%, rgba(186, 252, 82, 0.06), transparent 42%),
+    radial-gradient(circle at 50% 25%, rgba(var(--brand-rgb), 0.06), transparent 42%),
     var(--surface);
   padding: 42px;
   text-align: center;
@@ -117,7 +125,7 @@
   border: 1px solid var(--line);
   border-radius: 16px;
   background:
-    radial-gradient(circle at 8% 0%, rgba(186, 252, 82, 0.055), transparent 25rem),
+    radial-gradient(circle at 8% 0%, rgba(var(--brand-rgb), 0.055), transparent 25rem),
     var(--surface);
 }
 
@@ -133,7 +141,7 @@
 
 .scopeBadge {
   display: inline-flex;
-  border: 1px solid rgba(186, 252, 82, 0.28);
+  border: 1px solid rgba(var(--brand-rgb), 0.28);
   border-radius: 99px;
   padding: 4px 8px;
   color: var(--accent);
@@ -235,7 +243,7 @@
 .sectionCard {
   border: 1px solid var(--line);
   border-radius: 13px;
-  background: rgba(9, 11, 10, 0.62);
+  background: rgba(10, 10, 13, 0.62);
 }
 
 .radarCard,
@@ -291,7 +299,7 @@
 
 .radarGrid,
 .radarOuter {
-  fill: rgba(186, 252, 82, 0.008);
+  fill: rgba(var(--brand-rgb), 0.008);
   stroke: var(--line);
   stroke-width: 1;
 }
@@ -310,10 +318,10 @@
 }
 
 .radarArea {
-  fill: rgba(186, 252, 82, 0.15);
+  fill: rgba(var(--brand-rgb), 0.15);
   stroke: var(--accent);
   stroke-width: 2;
-  filter: drop-shadow(0 0 8px rgba(186, 252, 82, 0.16));
+  filter: drop-shadow(0 0 8px rgba(var(--brand-rgb), 0.16));
 }
 
 .radarPoint {
@@ -388,8 +396,8 @@
   display: block;
   height: 100%;
   border-radius: inherit;
-  background: linear-gradient(90deg, rgba(186, 252, 82, 0.35), var(--accent));
-  box-shadow: 0 0 12px rgba(186, 252, 82, 0.16);
+  background: linear-gradient(90deg, rgba(var(--brand-rgb), 0.35), var(--accent));
+  box-shadow: 0 0 12px rgba(var(--brand-rgb), 0.16);
 }
 
 .metricBar small {
@@ -405,7 +413,7 @@
 .sideComparison {
   background:
     linear-gradient(90deg, rgba(97, 230, 210, 0.025), transparent 36%, rgba(255, 123, 114, 0.025)),
-    rgba(9, 11, 10, 0.62);
+    rgba(10, 10, 13, 0.62);
 }
 
 .sideDuel {
@@ -565,7 +573,7 @@
 
 .sideMetricHead {
   min-height: 38px;
-  background: rgba(186, 252, 82, 0.018);
+  background: rgba(var(--brand-rgb), 0.018);
   padding: 0 16px;
 }
 
@@ -779,7 +787,7 @@
   margin-top: 12px;
   border: 1px solid var(--line);
   border-radius: 11px;
-  background: rgba(9, 11, 10, 0.45);
+  background: rgba(10, 10, 13, 0.45);
   padding: 16px;
 }
 
@@ -872,7 +880,7 @@
   min-width: 0;
   border: 1px solid var(--line);
   border-radius: 9px;
-  background: rgba(9, 11, 10, 0.55);
+  background: rgba(10, 10, 13, 0.55);
   padding: 12px;
 }
 
@@ -957,7 +965,7 @@
 .priorityTable th,
 .patchTable th,
 .gameTable th {
-  background: rgba(186, 252, 82, 0.018);
+  background: rgba(var(--brand-rgb), 0.018);
   padding: 12px 14px;
   color: var(--dim);
   font: 500 7px var(--font-mono);
@@ -979,7 +987,7 @@
 .priorityTable tbody tr:hover,
 .patchTable tbody tr:hover,
 .gameTable tbody tr:hover {
-  background: rgba(186, 252, 82, 0.018);
+  background: rgba(var(--brand-rgb), 0.018);
 }
 
 .priorityTable td > strong,
@@ -1090,7 +1098,7 @@
   display: block;
   height: 100%;
   border-radius: inherit;
-  background: var(--accent);
+  background: var(--brand);
 }
 
 .draftCountList > div > strong,
@@ -1166,7 +1174,7 @@
 }
 
 .win {
-  background: rgba(186, 252, 82, 0.09);
+  background: rgba(var(--brand-rgb), 0.09);
   color: var(--accent);
 }
 
@@ -1218,6 +1226,9 @@
 }
 
 @media (max-width: 820px) {
+  .heading > div:first-child {
+    flex: none;
+  }
   .heading,
   .dashboardHero {
     align-items: flex-start;

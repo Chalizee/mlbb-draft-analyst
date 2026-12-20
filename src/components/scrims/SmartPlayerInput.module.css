@@ -4,10 +4,10 @@
   align-items: center;
   gap: 14px 24px;
   margin: -6px 0 18px;
-  border: 1px solid rgba(186, 252, 82, 0.18);
+  border: 1px solid rgba(var(--brand-rgb), 0.18);
   border-radius: 10px;
   background:
-    linear-gradient(110deg, rgba(186, 252, 82, 0.055), transparent 54%),
+    linear-gradient(110deg, rgba(var(--brand-rgb), 0.055), transparent 54%),
     var(--bg);
   padding: 13px 14px;
 }
@@ -48,7 +48,7 @@
 }
 
 .actions button:hover:not(:disabled) {
-  border-color: rgba(186, 252, 82, 0.48);
+  border-color: rgba(var(--brand-rgb), 0.48);
   color: var(--accent);
   transform: translateY(-1px);
 }
