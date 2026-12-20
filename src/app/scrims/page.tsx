@@ -31,6 +31,8 @@ import {
   type ScrimSide,
   type ScrimStatus,
 } from '@/lib/scrimDatabase';
+import ChalizeMark, { Glyph, type GlyphName } from '@/components/ChalizeMark';
+import { reviewPendingCapture } from '@/components/scrims/ObserverAssist';
 import { HERO_DATA } from '@/data/heroData';
 import HeroAutocomplete, {
   PlayerHeroSelect,
@@ -75,6 +77,7 @@ const numberValue = (event: ChangeEvent<HTMLInputElement>) =>
 export default function ScrimsPage() {
   const [sessions, setSessions] = useState<ScrimSession[]>([]);
   const [activeSession, setActiveSession] = useState<ScrimSession | null>(null);
+  const [waitingForInput, setWaitingForInput] = useState(false);
   const [activeGameId, setActiveGameId] = useState('');
   const [view, setView] = useState<ScrimView>('overview');
   const [hydrated, setHydrated] = useState(false);
@@ -85,7 +88,8 @@ export default function ScrimsPage() {
   const [loadError, setLoadError] = useState('');
   const [migrationState, setMigrationState] = useState('');
   const [smartInputMessage, setSmartInputMessage] = useState('');
-  const [liveMode, setLiveMode] = useState(false);
+  const [liveMode, setLiveMode] = useState<false | 'manual' | 'observer'>(false);
+  const [search, setSearch] = useState('');
   const [coverageFilter, setCoverageFilter] = useState<CoverageFilter>('all');
 
   useEffect(() => {
@@ -129,7 +133,7 @@ export default function ScrimsPage() {
   }, []);
 
   useEffect(() => {
-    if (!hydrated || !activeSession || !access || !access.canEdit) return;
+    if (!hydrated || !activeSession || waitingForInput || !access || !access.canEdit) return;
     let cancelled = false;
 
     const timer = window.setTimeout(() => {
@@ -156,7 +160,7 @@ export default function ScrimsPage() {
       cancelled = true;
       window.clearTimeout(timer);
     };
-  }, [access, activeSession, hydrated]);
+  }, [access, activeSession, hydrated, waitingForInput]);
 
   useEffect(() => {
     function protectPendingSave(event: BeforeUnloadEvent) {
@@ -174,13 +178,13 @@ export default function ScrimsPage() {
   );
   const dashboardSessions = useMemo(
     () =>
-      activeSession
+      activeSession && !waitingForInput
         ? [
             activeSession,
             ...sessions.filter((session) => session.id !== activeSession.id),
           ]
         : sessions,
-    [activeSession, sessions],
+    [activeSession, sessions, waitingForInput],
   );
   const playerNameHistory = useMemo(
     () => buildPlayerNameHistory(dashboardSessions),
@@ -194,6 +198,9 @@ export default function ScrimsPage() {
   const visibleSessions = useMemo(
     () =>
       sessions.filter((session) => {
+        const query = search.trim().toLowerCase();
+        if (query && ![session.opponent, session.patch, session.roster, session.focus]
+          .some(value => value?.toLowerCase().includes(query))) return false;
         if (coverageFilter === 'all') return true;
         const hasFull = session.games.some(
           (game) => scrimDataCompleteness(game) === 'Full tracking',
@@ -203,7 +210,7 @@ export default function ScrimsPage() {
         );
         return coverageFilter === 'full' ? hasFull : hasLegacyOrTeamOnly;
       }),
-    [coverageFilter, sessions],
+    [coverageFilter, search, sessions],
   );
 
   const activeGame =
@@ -226,6 +233,7 @@ export default function ScrimsPage() {
       updatedAt: new Date().toISOString(),
     };
     setSaveState('Saving');
+    setWaitingForInput(false);
     setReportCopied(false);
     setActiveSession(stampedSession);
     void saveLocalScrimSession(stampedSession).catch(() => {
@@ -233,18 +241,20 @@ export default function ScrimsPage() {
     });
   }
 
-  function newSession() {
-    if (access && !access.canEdit) return;
+  function newSession(fromTab = false) {
+    if (!access?.canEdit) return;
     const session = createScrimSession();
     session.patch = patchHistory[0] ?? '';
     const lineup = findLatestLineup(dashboardSessions);
     const filled = fillPlayerNames(session.games[0], lineup, true);
     session.games[0] = filled.game;
+    // Visiting Match Input alone must not create a game in history.
+    setWaitingForInput(fromTab);
     setActiveSession(session);
     setActiveGameId(session.games[0].id);
     setView('editor');
     setLiveMode(false);
-    setSaveState('Saving');
+    if (!fromTab) setSaveState('Saving');
     setSmartInputMessage(
       filled.count > 0
         ? `${filled.count} player names copied from the latest lineup.`
@@ -253,6 +263,7 @@ export default function ScrimsPage() {
   }
 
   function openSession(session: ScrimSession) {
+    setWaitingForInput(false);
     setActiveSession(session);
     setActiveGameId(session.games[0]?.id ?? '');
     setView('editor');
@@ -606,22 +617,15 @@ export default function ScrimsPage() {
     >
       <header className="scrim-header">
         <div>
-          <p className="eyebrow">CHALIZE / SCRIM TRACKER</p>
-          <h1>Turn every block into evidence.</h1>
-          <p>
-            Catat per game, lihat performa pemain dan pola lawan, lalu review
-            laporan otomatis sebelum dibagikan.
-          </p>
+          <p className="eyebrow"><i aria-hidden="true" /> SRG Academy</p>
+          <h1>Scrim <em>Tracker</em></h1>
+          <div className="save-indicator" data-state={saveState} role="status">
+            <i />
+            <span>{!hydrated ? 'Syncing…' : waitingForInput && view === 'editor' ? 'New session' : saveState}</span>
+            <small>{access?.mode === 'cloud' ? access.workspaceName : 'Browser storage'}</small>
+          </div>
         </div>
-        <div className="save-indicator" data-state={saveState}>
-          <i />
-          <span>{saveState}</span>
-          <small>
-            {access?.mode === 'cloud'
-              ? access.workspaceName
-              : 'browser storage'}
-          </small>
-        </div>
+        <div className="team-art" aria-hidden="true"><ChalizeMark width={150} /></div>
       </header>
 
       {loadError && (
@@ -663,24 +667,24 @@ export default function ScrimsPage() {
       )}
 
       <nav className="scrim-tabs" aria-label="Scrim workspace">
-        <TabButton active={view === 'overview'} onClick={() => setView('overview')}>
-          Sessions
+        <TabButton active={view === 'overview'} onClick={() => { if (!reviewPendingCapture()) setView('overview'); }}>
+          <Glyph name="sessions" size={16} /> Sessions
         </TabButton>
         <TabButton
           active={view === 'editor'}
-          onClick={() => activeSession && setView('editor')}
-          disabled={!activeSession}
+          onClick={() => activeSession ? setView('editor') : newSession(true)}
+          disabled={!activeSession && (!hydrated || !access?.canEdit)}
         >
-          Match Input
+          <Glyph name="input" size={16} /> Match Input
         </TabButton>
-        <TabButton active={view === 'players'} onClick={() => setView('players')}>
-          Player Performance
+        <TabButton active={view === 'players'} onClick={() => { if (!reviewPendingCapture()) setView('players'); }}>
+          <Glyph name="player" size={16} /> Player Performance
         </TabButton>
-        <TabButton active={view === 'team'} onClick={() => setView('team')}>
-          Team Performance
+        <TabButton active={view === 'team'} onClick={() => { if (!reviewPendingCapture()) setView('team'); }}>
+          <Glyph name="team" size={16} /> Team Performance
         </TabButton>
-        <TabButton active={view === 'opponents'} onClick={() => setView('opponents')}>
-          Opponent Insights
+        <TabButton active={view === 'opponents'} onClick={() => { if (!reviewPendingCapture()) setView('opponents'); }}>
+          <Glyph name="target" size={16} /> Opponent Insights
         </TabButton>
       </nav>
 
@@ -688,8 +692,8 @@ export default function ScrimsPage() {
         <section className="scrim-overview">
           <div className="scrim-actions">
             {!readOnly && (
-              <button className="primary-button" type="button" onClick={newSession}>
-                + New Scrim Session
+              <button className="primary-button" type="button" disabled={!hydrated || !access?.canEdit} onClick={() => newSession()}>
+                <Glyph name="plus" /> New Scrim Session
               </button>
             )}
             {!readOnly && draftSession && (
@@ -698,7 +702,7 @@ export default function ScrimsPage() {
                 type="button"
                 onClick={() => openSession(draftSession)}
               >
-                Resume unfinished
+                <Glyph name="resume" /> Resume draft
               </button>
             )}
             {sessions.length > 0 && (
@@ -707,34 +711,37 @@ export default function ScrimsPage() {
                 type="button"
                 onClick={downloadBackup}
               >
-                Download backup
+                <Glyph name="download" /> Download backup
               </button>
             )}
           </div>
 
           <div className="scrim-metric-grid">
-            <Metric label="Sessions" value={sessions.length} detail="scrim blocks" />
-            <Metric label="Games" value={allGames.length} detail="manually tracked" />
+            <Metric icon="sessions" label="Sessions" value={sessions.length} detail={sessions.filter(s => s.status === 'Draft').length + ' drafts'} />
+            <Metric icon="scrims" label="Games" value={allGames.length} detail="including drafts" />
             <Metric
+              icon="trophy"
               label="Game record"
               value={`${totalWins}-${allGames.length - totalWins}`}
               detail={`${Math.round(safeRate(totalWins, allGames.length) * 100)}% win rate`}
             />
             <Metric
+              icon="target"
               label="Opponents"
               value={opponentRows.length}
-              detail="playstyles mapped"
+              detail="teams faced"
             />
           </div>
 
-          <div className="section-heading">
-            <div>
-              <p className="eyebrow">HISTORY</p>
-              <h2>Scrim sessions</h2>
-            </div>
+          <div className="session-search">
+            <h2>Session history</h2>
+            <label className="session-query">
+              <Glyph name="search" size={16} />
+              <input type="search" aria-label="Find a session" placeholder="Search opponent, patch, roster…" value={search} onChange={event => setSearch(event.target.value)} />
+            </label>
             <label className="coverage-filter">
-              <span>DATA COVERAGE</span>
               <select
+                aria-label="Data coverage"
                 value={coverageFilter}
                 onChange={(event) =>
                   setCoverageFilter(event.target.value as CoverageFilter)
@@ -751,14 +758,13 @@ export default function ScrimsPage() {
             <div className="empty-panel">Loading secure scrim data…</div>
           ) : sessions.length === 0 ? (
             <div className="empty-panel">
-              <span>NO SCRIM DATA YET</span>
+              <Glyph name="scrims" size={28} />
               <h3>Mulai dari satu scrim block.</h3>
               <p>
-                Contoh: 25 Jul · 13:00 · vs ONIC Indonesia · 4 games. Setiap
-                perubahan akan tersimpan otomatis.
+                Buka Match Input untuk menyiapkan draft, mencatat momen dengan Auto Tracking, atau mengimpor hasil dari screenshot.
               </p>
               {!readOnly && (
-                <button className="primary-button" type="button" onClick={newSession}>
+                <button className="primary-button" type="button" onClick={() => newSession()}>
                   Create first session
                 </button>
               )}
@@ -767,7 +773,7 @@ export default function ScrimsPage() {
             <div className="session-list">
               {visibleSessions.length === 0 && (
                 <div className="empty-panel compact-empty">
-                  No sessions match this data coverage filter.
+                  No sessions match your search or filter.
                 </div>
               )}
               {visibleSessions.map((session) => {
@@ -814,7 +820,7 @@ export default function ScrimsPage() {
                         </em>
                       </div>
                       <StatusBadge status={session.status} />
-                      <b>→</b>
+                      <b><Glyph name="next" /></b>
                     </button>
                     {!readOnly && (
                       <button
@@ -823,7 +829,7 @@ export default function ScrimsPage() {
                         aria-label={`Delete ${session.opponent || 'Untitled scrim'} session`}
                         onClick={() => void removeSession(session)}
                       >
-                        Delete
+                        <Glyph name="trash" size={16} />
                       </button>
                     )}
                   </div>
@@ -840,12 +846,12 @@ export default function ScrimsPage() {
             <button
               className="back-button"
               type="button"
-              onClick={() => setView('overview')}
+              onClick={() => { if (!reviewPendingCapture()) setView('overview'); }}
             >
-              ← All sessions
+              <Glyph name="back" size={16} /> All sessions
             </button>
             <div>
-              <StatusBadge status={activeSession.status} />
+              {readOnly && <StatusBadge status={activeSession.status} />}
               {!readOnly && (
                 <select
                   aria-label="Session status"
@@ -868,7 +874,6 @@ export default function ScrimsPage() {
               <span>01</span>
               <div>
                 <h2>Session setup</h2>
-                <p>Satu lawan, satu jadwal, game sebanyak yang dibutuhkan.</p>
               </div>
             </div>
             <div className="form-grid">
@@ -926,7 +931,7 @@ export default function ScrimsPage() {
           </div>
 
           <div className="game-switcher">
-            <div>
+            <div className="game-list">
               {activeSession.games.map((game) => (
                 <button
                   key={game.id}
@@ -938,7 +943,7 @@ export default function ScrimsPage() {
                     setSmartInputMessage('');
                   }}
                 >
-                  <span>G{game.number}</span>
+                  <span>Game {game.number}</span>
                   <small className={game.result === 'Win' ? 'win' : 'loss'}>
                     {game.result === 'Win' ? 'W' : 'L'}
                   </small>
@@ -949,29 +954,32 @@ export default function ScrimsPage() {
                   />
                 </button>
               ))}
-            </div>
-            {!readOnly && !liveMode && (
-              <>
-                <LiveModeButton
-                  onClick={() => {
-                    setSmartInputMessage('');
-                    setLiveMode(true);
-                  }}
-                />
-                <button
-                  className="add-game-button"
-                  type="button"
-                  onClick={() => addGame()}
-                >
-                  + Add game
+              {!readOnly && !liveMode && (
+                <button className="add-game-button" type="button" onClick={() => addGame()}>
+                  <Glyph name="plus" size={16} /> Add game
                 </button>
-              </>
+              )}
+            </div>
+            {!readOnly && !liveMode && activeGame && (
+              <div className="game-tools">
+                <LiveModeButton onClick={() => {
+                  setSmartInputMessage('');
+                  setLiveMode('manual');
+                }} />
+                <button type="button" className="primary-button tracking-button" onClick={() => {
+                  setSmartInputMessage('');
+                  setLiveMode('observer');
+                }}>
+                  <Glyph name="scan" size={19} /> Auto Tracking
+                </button>
+              </div>
             )}
           </div>
 
           {activeGame && liveMode && (
             <LiveMatchMode
               key={activeGame.id}
+              openObserver={liveMode === 'observer'}
               game={activeGame}
               opponent={activeSession.opponent}
               patch={activeSession.patch}
@@ -990,7 +998,6 @@ export default function ScrimsPage() {
                   <span>02</span>
                   <div>
                     <h2>Game {activeGame.number}</h2>
-                    <p>Score, side, duration, dan objective checkpoints.</p>
                   </div>
                 </div>
 
@@ -1402,7 +1409,7 @@ function TabButton({
   onClick: () => void;
 }) {
   return (
-    <button type="button" className={active ? 'active' : ''} disabled={disabled} onClick={onClick}>
+    <button type="button" aria-current={active ? 'page' : undefined} className={active ? 'active' : ''} disabled={disabled} onClick={onClick}>
       {children}
     </button>
   );
@@ -1426,6 +1433,7 @@ function Field({
 }
 
 function Metric({
+  icon,
   label,
   value,
   detail,
@@ -1433,10 +1441,11 @@ function Metric({
   label: string;
   value: ReactNode;
   detail: string;
+  icon?: GlyphName;
 }) {
   return (
     <article className="scrim-metric">
-      <span>{label}</span>
+      <span>{icon && <Glyph name={icon} size={17} />} {label}</span>
       <strong>{value}</strong>
       <small>{detail}</small>
     </article>

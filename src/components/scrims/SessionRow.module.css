@@ -17,7 +17,9 @@
 }
 
 .deleteButton {
-  width: 78px;
+  width: 55px;
+  display: grid;
+  place-items: center;
   border: 0;
   border-left: 1px solid var(--line);
   background: var(--surface);
@@ -39,14 +41,5 @@
 }
 
 @media (max-width: 760px) {
-  .deleteButton {
-    width: 58px;
-    color: var(--danger);
-    font-size: 0;
-  }
-
-  .deleteButton::before {
-    content: '×';
-    font-size: 18px;
-  }
+  .deleteButton { width: 43px; }
 }

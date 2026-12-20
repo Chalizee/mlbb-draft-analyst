@@ -93,7 +93,7 @@
   border-radius: var(--radius);
   outline: none;
   background:
-    linear-gradient(135deg, rgba(186, 252, 82, 0.025), transparent 45%),
+    linear-gradient(135deg, rgba(var(--brand-rgb), 0.025), transparent 45%),
     var(--surface);
   padding: 22px;
   color: var(--text);
@@ -104,9 +104,9 @@
 
 .profileCard:hover,
 .profileCard:focus-visible {
-  border-color: rgba(186, 252, 82, 0.38);
+  border-color: rgba(var(--brand-rgb), 0.38);
   background:
-    linear-gradient(135deg, rgba(186, 252, 82, 0.05), transparent 48%),
+    linear-gradient(135deg, rgba(var(--brand-rgb), 0.05), transparent 48%),
     var(--surface-2);
   transform: translateY(-2px);
 }
@@ -217,7 +217,7 @@
   border: 1px solid var(--line);
   border-radius: var(--radius);
   background:
-    linear-gradient(125deg, rgba(186, 252, 82, 0.045), transparent 52%),
+    linear-gradient(125deg, rgba(var(--brand-rgb), 0.045), transparent 52%),
     var(--surface);
   padding: 26px;
 }
@@ -269,7 +269,7 @@
 .panel {
   border: 1px solid var(--line);
   border-radius: var(--radius);
-  background: rgba(9, 11, 10, 0.62);
+  background: rgba(10, 10, 13, 0.62);
   padding: 22px;
 }
 
@@ -333,7 +333,7 @@
   display: block;
   height: 100%;
   border-radius: inherit;
-  background: var(--accent);
+  background: var(--brand);
 }
 
 .sideGrid {
@@ -388,7 +388,7 @@
 .priorityList {
   border: 1px solid var(--line);
   border-radius: 9px;
-  background: rgba(9, 11, 10, 0.55);
+  background: rgba(10, 10, 13, 0.55);
   padding: 13px;
 }
 
