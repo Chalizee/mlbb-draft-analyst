@@ -1,3 +1,4 @@
+import { VodAction } from './video';
 import { useState, type FormEvent } from 'react';
 import Link from 'next/link';
 import { makeId } from '@/lib/scrimDatabase';
@@ -309,6 +310,7 @@ export function ReviewForm({
             ))}
           </div>
         )}
+        {!drill && <VodAction board={b} moment={m} />}
         {!drill && !manual && (
           <p>
             Untuk review VOD, mulai dari {timer(Math.max(0, m.sec - 30))} di jam game. Isi call perlu

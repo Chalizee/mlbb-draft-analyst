@@ -1,3 +1,4 @@
+import { VodAction } from './video';
 import { useState } from 'react';
 import {
   comparison,
@@ -170,6 +171,7 @@ export function Tracker({ board: b }: { board: Board }) {
                   {r.correction}
                 </div>
               </div>
+              <VodAction board={b} moment={r.moment} />
               {!!tests.length && (
                 <details>
                   <summary>Riwayat uji · {tests.length}</summary>

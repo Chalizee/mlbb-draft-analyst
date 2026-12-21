@@ -724,3 +724,141 @@
 @media (max-width: 1100px) {
   .cs .cs-body .aa-jump { display: inline-flex; }
 }
+
+/* Coach dashboard and private VOD controls */
+.cs .scrim-tabs { column-gap: clamp(12px, 1.5vw, 24px); }
+.cs .scrim-tabs button { gap: 6px; }
+.cs :is(.coach-grid, .coach-filters, .coach-summary) {
+  display: grid;
+  gap: 18px;
+  grid-template-columns: minmax(0, 1.45fr) minmax(330px, 1fr);
+}
+.cs .coach-grid { margin-top: 18px; align-items: start; }
+.cs :is(.coach-focus, .coach-queue, .coach-moments, .coach-learning) {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 17px;
+}
+.cs .coach-focus {
+  background: linear-gradient(116deg,#2c1119,#16151c 76%);
+  border-color: #5b2530;
+  box-shadow: inset 0 3px #f22943;
+  padding-top: 26px;
+}
+.cs .coach-focus .cs-line > span:first-child { color: #ff8a99; }
+.cs .coach-focus h2 {
+  font-weight: 800;
+  letter-spacing: -.045em;
+  font-size: clamp(28px, 2.7vw, 42px);
+  margin-bottom: 6px;
+}
+.cs .coach-context { color: #cfccd4; font-size: 13px; }
+.cs .coach-context strong { color: #fff; }
+.cs .coach-drill { border-left: 2px solid #eb3850; padding-left: 15px; }
+.cs .coach-drill p:first-of-type { color: #f4eff6; margin: 6px 0; font-size: 14px; }
+.cs :is(.coach-actions, .vod-controls, .coach-stat, .coach-clip) {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.cs :is(.coach-clip, .coach-stat) {
+  justify-content: space-between;
+  border-top: 1px solid #313139;
+  padding-top: 15px;
+}
+.cs .coach-clip strong { display: block; margin-top: 4px; }
+.cs .coach-clip time { color: #ff8f9c; font: 500 14px var(--font-mono); margin-right: 9px; }
+.cs .cs-body .coach-case {
+  justify-content: space-between;
+  text-align: left;
+  padding: 12px 13px;
+  background: #111116;
+}
+.cs .coach-stat span, .cs .coach-case span { font-weight: 700; }
+.cs :is(.coach-stat, .coach-case, .coach-summary) small {
+  display: block;
+  font: 500 12px/1.55 var(--font-body);
+  margin-top: 3px;
+  color: #b1afbd;
+}
+.cs .coach-case small[data-due=true] { color: #ffcc88; }
+.cs .coach-stat strong { font: 500 12px var(--font-mono); color: #ffc3ca; }
+.cs .coach-actions button, .cs .vod-controls button { font-size: 12px; padding: 8px 12px; }
+.cs .coach-overview { margin-top: 28px; padding-top: 18px; border-top: 1px solid var(--line); }
+.cs .coach-overview summary { color: #c2c1ca; }
+.cs .coach-filters {
+  grid-template-columns: repeat(3,minmax(0,1fr));
+  gap: 10px;
+  margin-bottom: 16px;
+}
+.cs .coach-summary {
+  grid-template-columns: minmax(145px,1.45fr) repeat(4,minmax(0,1fr));
+  align-items: start;
+}
+.cs .coach-summary > div:not(:first-child) { border-left: 1px solid #41414b; padding-left: 17px; }
+.cs .coach-summary span {
+  display: block;
+  font: 500 11px/1.4 var(--font-mono);
+  text-transform: uppercase;
+  color: #bbb8c4;
+}
+.cs .coach-summary h3 { margin-top: 6px; font-size: 21px; }
+.cs .coach-summary b { display: block; color: #fff; font-size: 23px; letter-spacing: -.03em; }
+.cs .coach-learning summary { color: #ffa0ac; }
+.cs .coach-detail { margin-top: 15px; border-top: 1px solid var(--line); padding-top: 15px; }
+.cs .vod-play {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:7px;
+  color:#ffb8c1;
+  border:1px solid #8a3543;
+  background:#32141d;
+  padding:8px 12px;
+  min-height:40px;
+  border-radius:8px;
+  font-size:12px;
+  font-weight:750;
+}
+.cs .vod-play:hover { border-color:#f85063; color:#fff; }
+.cs .vod-modal {
+  position:fixed;
+  margin:auto;
+  background:#16161d;
+  border:1px solid #4d3840;
+  border-top:3px solid #ff2743;
+  color:var(--text);
+  border-radius:16px;
+  padding:clamp(18px,3vw,30px);
+  width:min(530px,94vw);
+  max-width:94vw;
+  max-height:90dvh;
+}
+.cs .vod-modal::backdrop { background:#030308c9; }
+.cs .vod-point { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto; gap:9px; align-items:end; }
+.cs .vod-point input { font: 500 14px var(--font-mono); }
+@media(max-width: 1100px) {
+  .cs .coach-grid { grid-template-columns:minmax(0,1fr); }
+  .cs .coach-summary { grid-template-columns:repeat(4,minmax(0,1fr)); }
+  .cs .coach-summary > div:first-child { grid-column:1/-1; }
+}
+@media(max-width: 680px) {
+  .cs .coach-summary, .cs .coach-filters { grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+  .cs .coach-filters select:first-child { grid-column:1/-1; }
+  .cs .coach-grid { gap:12px; }
+  .cs .coach-clip { gap:12px; }
+  .cs .coach-summary > div:not(:first-child) { padding-left: 10px; }
+  .cs .coach-actions .vod-controls { flex-wrap: wrap; }
+  .cs .coach-context, .cs .coach-drill p:first-of-type { font-size:13px; }
+  .cs .vod-point { gap:6px; }
+  .cs .vod-point input { padding-inline:8px; }
+  .cs .vod-point button { padding-inline:10px; }
+}
+@media(min-width: 1101px) {
+  .cs .coach-grid { align-items: stretch; }
+  .cs .coach-queue, .cs .coach-focus { display: flex; flex-direction: column; }
+  .cs .coach-queue > .coach-actions, .cs .coach-focus > .coach-actions { margin-top:auto; }
+}

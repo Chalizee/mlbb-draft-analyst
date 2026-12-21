@@ -10,12 +10,15 @@ import {
   timer,
 } from '@/lib/coaching';
 import type { ScrimSession } from '@/lib/scrimDatabase';
+import type { Correction, Recommendation } from '@/lib/coachInsights';
 import type { Season } from '@/lib/seasons';
 
 export const tabs = [
+  'Dashboard',
   'Auto Analyst',
   'Review scrim',
   'Training Plan',
+  'Player Learning',
   'Mistake Tracker',
   'Uji ulang',
   'Match day',
@@ -28,6 +31,12 @@ export type Board = {
   reviews: Review[];
   triage: Review[];
   briefs: Brief[];
+  videos: Brief[];
+  syncVideo: (gameId: string) => void;
+  asOf: string;
+  practice: string;
+  cases: Correction[];
+  advice: Recommendation;
   week: string;
   today: string;
   saving: boolean;

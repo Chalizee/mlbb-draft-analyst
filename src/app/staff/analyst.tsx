@@ -1,3 +1,4 @@
+import { VodAction } from './video';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { Glyph } from '@/components/ChalizeMark';
@@ -16,7 +17,8 @@ const gameLabel = (x: GameScan) => [x.session.time, x.session.opponent || 'Scrim
 
 export function Analyst({ board: b }: { board: Board }) {
   const scans = useMemo(() => scanSeason(b.sessions), [b.sessions]);
-  const linked = scans.find((x) => x.game.id === b.jump);
+  const linked = scans.find((x) => x.game.id === b.jump ||
+    x.signals.some((m) => m.moment.key === b.jump));
   const dates = Array.from(new Set(scans.map((x) => x.session.date)));
   const [date, setDate] = useState(linked?.session.date || scans.find((x) => x.finished)?.session.date || dates[0]);
   if (!dates.length) return (
@@ -57,6 +59,9 @@ function DayView({ board: b, day, initial }: { board: Board; day: Day; initial: 
     return () => cancelAnimationFrame(frame);
   }, [initial]);
   const shown = day.queue.filter((q) => !game || q.scan.game.id === game);
+  // Open the exact dashboard pick first, even if several moments belong to the same game.
+  const focus = shown.findIndex((q) => q.signal.moment.key === b.jump);
+  if (game && focus > 0) shown.unshift(...shown.splice(focus, 1));
   const pending = shown.filter((q) => q.pending);
   const seen = shown.filter((q) => !q.pending);
   const list = history ? seen : pending;
@@ -160,6 +165,7 @@ function Incident({ entry, board: b }: { entry: Entry; board: Board }) {
       <span><Glyph name="film" size={15} /> {m.rule === 'lead' ? 'Cek sejak' : 'Mulai VOD'} {timer(m.from)} · jam game</span>
       <span>{rules[m.rule]} · {m.topic}</span>
     </div>
+    <VodAction board={b} moment={m.moment} start={m.from} />
     {entry.pattern && <p className="aa-pattern">{entry.pattern}</p>}
     {notes.length > 0 && <details><summary>Catatan saat game · {notes.length}</summary>
       {notes.map((n) => <p key={n.id}>{timer(n.elapsedSeconds)} · {n.text}</p>)}
