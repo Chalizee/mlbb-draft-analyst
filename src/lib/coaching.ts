@@ -52,6 +52,7 @@ export type Moment = {
 };
 export type Review = Base & {
   kind: 'review';
+  autoDecision?: 'trade' | 'ignore' | 'valid' | 'pending';
   moment: Moment;
   topic: string;
   who: string;

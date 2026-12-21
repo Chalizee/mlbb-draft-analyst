@@ -25,19 +25,21 @@ const labelFor = (s: Board['sessions'][number]) =>
     .join(' ');
 function snapshot(b: Board, rev?: Review) {
   const sessions = b.sessions;
+  const matches = (s: Board['sessions'][number], id: string) =>
+    id === b.jump || b.jump.startsWith(['event', s.id, id, ''].join(':'));
   const s = rev
     ? sessions.find((s) => s.id === rev.moment.sessionId)
-    : sessions.find((s) => s.games.some((g) => g.id === b.jump)) || sessions[0];
+    : sessions.find((s) => s.games.some((g) => matches(s, g.id))) || sessions[0];
   return {
     session: s?.id || '',
-    game: rev?.moment.gameId || s?.games.find((g) => g.id === b.jump)?.id || s?.games[0]?.id || '',
+    game: rev?.moment.gameId || s?.games.find((g) => matches(s, g.id))?.id || s?.games[0]?.id || '',
   };
 }
 
 export function ReviewRoom({ board: b }: { board: Board }) {
   const fromTracker = b.reviews.find((r) => r.id === b.jump);
   const [which, setWhich] = useState(() => snapshot(b, fromTracker));
-  const [pick, setPick] = useState(fromTracker?.id ?? '');
+  const [pick, setPick] = useState(fromTracker?.id ?? (b.jump.startsWith('event:') ? b.jump : ''));
   const [search, setSearch] = useState('');
   const s = b.sessions.find((r) => r.id === which.session);
   const g = s?.games.find((r) => r.id === which.game);
@@ -82,9 +84,12 @@ export function ReviewRoom({ board: b }: { board: Board }) {
             : 'Pilih satu keputusan untuk dibahas bersama pemain.'
         }
       >
-        <button onClick={() => b.go('Training Plan', m.date || b.today)}>
-          {plan ? 'Lihat training' : 'Buat training plan'} →
-        </button>
+        <div className="cs-actions">
+          {g && <button onClick={() => b.go('Auto Analyst', g.id)}>Analisis game</button>}
+          <button onClick={() => b.go('Training Plan', m.date || b.today)}>
+            {plan ? 'Lihat training' : 'Buat training plan'} →
+          </button>
+        </div>
       </Head>
       <div className="cs-controls">
         <Field label="Cari sesi">
@@ -234,6 +239,8 @@ export function ReviewForm({
     if (children && grade !== 'Perlu ulang')
       return setError('Arsipkan hasil uji terkait dulu sebelum mengubah kategori.');
     const id = r?.id || m.key || makeId('review');
+    // A deliberate manual save supersedes triage and disables quick undo.
+    const existing = r || b.triage.find((x) => x.id === id);
     const date = val('date') || m.date;
     if (parent && date < parent.moment.date) return setError('Pilih tanggal sejak review awal.');
     if (parent && m.gameId && parent.moment.gameId === m.gameId && sec <= parent.moment.sec)
@@ -242,8 +249,8 @@ export function ReviewForm({
       const next = materialize({
         ...blank,
         id,
-        season: r?.season,
-        revision: r?.revision || 0,
+        season: existing?.season,
+        revision: existing?.revision || 0,
         kind: 'review',
         moment: {
           ...m,
@@ -263,7 +270,7 @@ export function ReviewForm({
         follow: grade === 'Perlu ulang' ? val('follow') : '',
         parentId: r?.parentId || parent?.id || '',
         archived: false,
-        createdAt: r?.createdAt || new Date().toISOString(),
+        createdAt: existing?.createdAt || new Date().toISOString(),
       });
       if (await b.edit(next)) saved(id);
     } catch (ex) {

@@ -38,6 +38,8 @@ import {
   CURRENT, LEGACY, seasonFromSearch, seasonOf, seasonTitle, workspacePath, type Season,
 } from '@/lib/seasons';
 import { reviewPendingCapture } from '@/components/scrims/ObserverAssist';
+import { scanGame } from '@/lib/autoAnalyst';
+import { canCoach, timer } from '@/lib/coaching';
 import { HERO_DATA } from '@/data/heroData';
 import HeroAutocomplete, {
   PlayerHeroSelect,
@@ -232,6 +234,12 @@ export default function ScrimsPage() {
     activeSession?.games.find((game) => game.id === activeGameId) ??
     activeSession?.games[0] ??
     null;
+  const analysis = useMemo(() =>
+    access && canCoach(access) && view === 'editor' && !liveMode && !waitingForInput &&
+    activeSession?.date && activeGame ? scanGame(activeSession, activeGame) : null,
+  [access, view, liveMode, waitingForInput, activeSession, activeGame]);
+  const analystLink = analysis?.available && (saveState === 'Saved online' || saveState === 'Local backup')
+    ? workspacePath('/staff', season) + '#analyst=' + encodeURIComponent(analysis.game.id) : '';
   const selectedDraftHeroes = activeGame
     ? [
         ...activeGame.ourPicks,
@@ -1027,6 +1035,23 @@ export default function ScrimsPage() {
             )}
           </div>
 
+          {analysis?.available && (
+            <div className="analyst-strip">
+              <div>
+                <strong>Auto Analyst · G{analysis.game.number}</strong>
+                {analysis.signals.length > 0 && <span>{analysis.signals.length} momen · mulai review dari {
+                  timer(analysis.signals[0].from)} di jam game</span>}
+                {!analysis.tracked && <span>Timeline belum tersedia</span>}
+                {analysis.warnings.length > 0 && <span className="analyst-warning">{analysis.warnings.join(' ')}</span>}
+              </div>
+              {analystLink ? (
+                <Link className="staff-review-link" href={analystLink}>
+                  <Glyph name="scan" size={16} /> Buka Auto Analyst →
+                </Link>
+              ) : <span>{saveState === 'Saving' ? 'Menyimpan…' : 'Tunggu sinkronisasi'}</span>}
+            </div>
+          )}
+
           {activeGame && liveMode && (
             <LiveMatchMode
               key={activeGame.id}
@@ -1390,6 +1415,11 @@ export default function ScrimsPage() {
 
               {!readOnly && (
                 <div className="editor-actions">
+                  {analystLink && analysis?.finished && (
+                    <Link className="staff-review-link" href={analystLink + '&report=1'}>
+                      <Glyph name="input" size={16} /> Daily Report →
+                    </Link>
+                  )}
                   {activeSession.games.length > 1 && (
                     <button
                       className="secondary-button"
