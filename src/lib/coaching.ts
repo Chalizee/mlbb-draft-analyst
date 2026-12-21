@@ -1,3 +1,4 @@
+import type { SessionVideo } from './coachVideo';
 import type { ScrimAccess, ScrimGame, ScrimSession } from './scrimDatabase';
 import type { Season } from './seasons';
 
@@ -68,6 +69,7 @@ export type Review = Base & {
 };
 export type Scenario = { trigger: string; draft: string; call: string; exit: string };
 export type Brief = Base & {
+  recording?: SessionVideo;
   kind: 'brief';
   opponent: string;
   date: string;

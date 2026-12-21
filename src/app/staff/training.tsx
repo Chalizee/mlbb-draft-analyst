@@ -3,6 +3,7 @@ import {
   countGrades,
   days,
   levels,
+  monday,
   newPlan,
   planAdvice,
   pretty,
@@ -63,8 +64,23 @@ const templates = [
     ],
   },
 ];
+function suggestedPlan(b: Board) {
+  const plan = newPlan(b.week);
+  const {topic, who, correction, drill} = b.advice;
+  const template = templates.find((t) => topicKey(t.topic) === topicKey(topic));
+  const work = template?.work || routine;
+  const start = days.findIndex((_, i) => shift(b.week, i) === b.practice);
+  return { ...plan, topic, who, target: correction.slice(0, 1500),
+    routine: plan.routine.map((d, i) => {
+      if (i < start) return {...d, time: ''};
+      return {...d, work: i === start ? drill : work[i - start]};
+    }),
+  };
+}
+
 export function Training({ board: b }: { board: Board }) {
-  const [plan, setPlan] = useState(() => b.plan || newPlan(b.week));
+  const suggested = b.jump === 'suggest' && b.week === monday(b.practice) && !b.plan;
+  const [plan, setPlan] = useState(() => b.plan || (suggested ? suggestedPlan(b) : newPlan(b.week)));
   const prior = b.plans.find((p) => p.week === shift(b.week, -7));
   const [error, setError] = useState('');
   const patch = (change: Partial<Plan>) => {
@@ -114,7 +130,7 @@ export function Training({ board: b }: { board: Board }) {
       <form className="cs-form" onSubmit={submit}>
         <div className="cs-card cs-form">
           <div className="cs-row">
-            <div className="cs-line">{plan.revision ? 'Program tersimpan' : 'Program baru'}</div>
+            <div className="cs-line">{plan.revision ? 'Program tersimpan' : suggested ? 'Usulan coach · Belum disimpan' : 'Program baru'}</div>
             <div className="cs-actions">
               {prior && !b.plan && (
                 <button
