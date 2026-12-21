@@ -1,6 +1,7 @@
 'use client';
 
 import Dexie, { type EntityTable } from 'dexie';
+import { CURRENT, LEGACY, pendingForSeason, seasonOf, type Season } from './seasons';
 import { createClient as createSupabaseClient } from '@/lib/supabase/client';
 import {
   isPrivateWorkspaceEnabled,
@@ -155,6 +156,7 @@ export interface ScrimGame {
 
 export interface ScrimSession {
   id: string;
+  season?: Season;
   opponent: string;
   date: string;
   time: string;
@@ -270,6 +272,7 @@ export function createScrimSession(): ScrimSession {
 
   return {
     id: makeId('session'),
+    season: CURRENT,
     opponent: '',
     date: localDate,
     time: now.toTimeString().slice(0, 5),
@@ -556,6 +559,7 @@ export async function resolveScrimAccess(): Promise<ScrimAccess> {
 function sessionRow(session: ScrimSession, access: ScrimAccess) {
   return {
     id: session.id,
+    season: seasonOf(session),
     workspace_id: access.workspaceId,
     created_by: access.userId,
     opponent: session.opponent,
@@ -577,21 +581,31 @@ export async function listScrimSessions(access?: ScrimAccess) {
   const supabase = createSupabaseClient();
   if (!supabase) return listLocalScrimSessions();
 
-  const { data, error } = await supabase
-    .from('scrim_sessions')
-    .select('data')
-    .eq('workspace_id', access.workspaceId)
-    .order('updated_at', { ascending: false });
-
-  if (error) throw new Error(error.message);
-
-  return (data ?? []).map((row) => row.data as ScrimSession);
+  const sessions: ScrimSession[] = [];
+  for (;;) {
+    const { data, error } = await supabase
+      .from('scrim_sessions')
+      .select('data,season')
+      .eq('workspace_id', access.workspaceId)
+      .order('updated_at', { ascending: false })
+      .order('id')
+      .range(sessions.length, sessions.length + 249);
+    if (error) throw new Error(error.message);
+    for (const row of data) {
+      if (row.season !== CURRENT && row.season !== LEGACY)
+        throw new Error('Musim belum dikenali. Muat ulang halaman untuk memperbarui aplikasi.');
+      // The database owns the season, including sessions from a pre-upgrade browser.
+      sessions.push({ ...row.data, season: row.season });
+    }
+    if (data.length < 250) return sessions;
+  }
 }
 
 export async function saveScrimSession(
   session: ScrimSession,
   access?: ScrimAccess,
 ) {
+  if (seasonOf(session) !== CURRENT) throw new Error('Arsip scrim hanya bisa dibaca.');
   await saveLocalScrimSession(session);
 
   if (!access || access.mode === 'local') return 'local' as const;
@@ -613,9 +627,11 @@ export async function saveScrimSession(
 }
 
 export async function deleteScrimSession(
-  sessionId: string,
+  session: ScrimSession,
   access?: ScrimAccess,
 ) {
+  if (seasonOf(session) !== CURRENT) throw new Error('Arsip scrim hanya bisa dibaca.');
+  const sessionId = session.id;
   if (access?.mode === 'blocked' || (access && !access.canEdit)) {
     throw new Error('This workspace is read only.');
   }
@@ -629,6 +645,7 @@ export async function deleteScrimSession(
       .from('scrim_sessions')
       .delete()
       .eq('id', sessionId)
+      .eq('season', CURRENT)
       .eq('workspace_id', access.workspaceId);
 
     if (error) throw new Error(error.message);
@@ -638,28 +655,17 @@ export async function deleteScrimSession(
   return access?.mode === 'cloud' ? ('cloud' as const) : ('local' as const);
 }
 
-function pendingLocalSessions(
-  localSessions: ScrimSession[],
-  cloudSessions: ScrimSession[],
-) {
-  const cloudUpdates = new Map(
-    cloudSessions.map((session) => [session.id, session.updatedAt]),
-  );
-
-  return localSessions.filter((session) => {
-    const cloudUpdatedAt = cloudUpdates.get(session.id);
-    return !cloudUpdatedAt || session.updatedAt > cloudUpdatedAt;
-  });
-}
-
 export async function countUnsyncedLocalScrimSessions(
   cloudSessions: ScrimSession[],
 ) {
   const localSessions = await listLocalScrimSessions();
-  return pendingLocalSessions(localSessions, cloudSessions).length;
+  return {
+    [CURRENT]: pendingForSeason(localSessions, cloudSessions, CURRENT).length,
+    [LEGACY]: pendingForSeason(localSessions, cloudSessions, LEGACY).length,
+  };
 }
 
-export async function migrateLocalScrimSessions(access: ScrimAccess) {
+export async function migrateLocalScrimSessions(access: ScrimAccess, season: Season) {
   if (
     access.mode !== 'cloud' ||
     !access.canEdit ||
@@ -673,7 +679,7 @@ export async function migrateLocalScrimSessions(access: ScrimAccess) {
     listLocalScrimSessions(),
     listScrimSessions(access),
   ]);
-  const sessions = pendingLocalSessions(localSessions, cloudSessions);
+  const sessions = pendingForSeason(localSessions, cloudSessions, season);
   if (sessions.length === 0) return 0;
 
   const supabase = createSupabaseClient();
@@ -683,7 +689,7 @@ export async function migrateLocalScrimSessions(access: ScrimAccess) {
     .from('scrim_sessions')
     .upsert(
       sessions.map((session) => sessionRow(session, access)),
-      { onConflict: 'id' },
+      { onConflict: 'id', ignoreDuplicates: season === LEGACY },
     );
 
   if (error) throw new Error(error.message);

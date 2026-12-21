@@ -1,8 +1,12 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import ChalizeMark, { Glyph } from '@/components/ChalizeMark';
+import SeasonPicker from '@/components/scrims/SeasonPicker';
+import {
+  CURRENT, seasonForGame, seasonFromSearch, seasonOf, staffItemForSeason, workspacePath, type Season,
+} from '@/lib/seasons';
 import {
   listScrimSessions,
   resolveScrimAccess,
@@ -24,6 +28,7 @@ type Seed = {
   sessions: ScrimSession[];
   today: string;
   initial: string;
+  season: Season;
 };
 
 export default function StaffPage() {
@@ -40,7 +45,8 @@ export default function StaffPage() {
       }
       const [sessions, items] = await Promise.all([listScrimSessions(access), loadCoaching(access)]);
       const initial = new URLSearchParams(location.hash.slice(1)).get('game') || '';
-      if (!disposed) setSeed({ access, sessions, items, today: todayMYT(), initial });
+      const season = seasonForGame(sessions, initial, seasonFromSearch(location.search));
+      if (!disposed) setSeed({ access, sessions, items, today: todayMYT(), initial, season });
     }
     start().catch(() => {
       if (!disposed) setError('Data belum bisa dimuat. Periksa koneksi atau akses tim.');
@@ -66,9 +72,19 @@ export default function StaffPage() {
   );
 }
 
+function startWeek(seed: Seed, season: Season, gameId = '') {
+  const matches = seed.sessions.filter((s) => seasonOf(s) === season);
+  const date = gameId && matches.find((s) => s.games.some((g) => g.id === gameId))?.date;
+  const last = season !== CURRENT && matches.map((s) => s.date).filter(Boolean).sort().at(-1);
+  return monday(date || last || seed.today);
+}
+
 function Workspace({ seed }: { seed: Seed }) {
-  const [items, setItems] = useState(seed.items);
-  const [week, setWeek] = useState(monday(seed.today));
+  const [season, setSeason] = useState(seed.season);
+  const [allItems, setItems] = useState(seed.items);
+  const sessions = useMemo(() => seed.sessions.filter((s) => seasonOf(s) === season), [seed.sessions, season]);
+  const items = allItems.filter((i) => seasonOf(i) === season);
+  const [week, setWeek] = useState(() => startWeek(seed, seed.season, seed.initial));
   const [tab, setTab] = useState<Tab>(tabs[0]);
   const [jump, setJump] = useState(seed.initial);
   const [saving, setSaving] = useState(false);
@@ -96,7 +112,7 @@ function Workspace({ seed }: { seed: Seed }) {
     ...new Set([
       ...roles,
       ...reviews.map((r) => r.who),
-      ...seed.sessions
+      ...sessions
         .slice(0, 20)
         .flatMap((s) => s.games.flatMap((g) => (g.players ?? []).map((p) => p.playerName)))
         .filter(Boolean),
@@ -142,7 +158,7 @@ function Workspace({ seed }: { seed: Seed }) {
     setProblem('');
     setNotice('');
     try {
-      const updated = await saveCoaching(seed.access, item);
+      const updated = await saveCoaching(seed.access, staffItemForSeason(item, season));
       setItems((all) => [updated, ...all.filter((i) => i.id !== updated.id)]);
       dirty.current = false;
       setNotice(seed.access.mode === 'cloud' ? 'Tersimpan di workspace' : 'Tersimpan di browser ini');
@@ -155,8 +171,16 @@ function Workspace({ seed }: { seed: Seed }) {
       setSaving(false);
     }
   }
+  function switchSeason(next: Season) {
+    if (!leave()) return;
+    setSeason(next);
+    setWeek(startWeek(seed, next));
+    setJump('');
+    window.history.replaceState(null, '', workspacePath('/staff', next));
+  }
   const board: Board = {
-    sessions: seed.sessions,
+    season,
+    sessions,
     plans,
     reviews,
     briefs,
@@ -207,6 +231,7 @@ function Workspace({ seed }: { seed: Seed }) {
           <ChalizeMark width={150} />
         </div>
       </header>
+      <SeasonPicker value={season} sessions={seed.sessions} disabled={saving} onChange={switchSeason} staff />
       <nav className="scrim-tabs" aria-label="Staff Room">
         {tabs.map((t, i) => (
           <button
@@ -247,7 +272,7 @@ function Workspace({ seed }: { seed: Seed }) {
           </button>
         </div>
       )}
-      <fieldset className="cs-body" disabled={saving}>
+      <fieldset className="cs-body" key={season} disabled={saving}>
         {tab === 'Review scrim' && <ReviewRoom board={board} />}
         {tab === 'Training Plan' && <Training key={week + ':' + (plan?.revision || 0)} board={board} />}
         {tab === 'Mistake Tracker' && <Tracker board={board} />}

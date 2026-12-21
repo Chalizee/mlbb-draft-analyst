@@ -1,4 +1,5 @@
 import type { ScrimAccess, ScrimGame, ScrimSession } from './scrimDatabase';
+import type { Season } from './seasons';
 
 export const decisions = ['Mandiri', 'Dengan arahan', 'Perlu ulang', 'Bukti kurang'] as const;
 export type Decision = (typeof decisions)[number];
@@ -26,7 +27,7 @@ export const concepts = [
 ];
 export const roles = ['Team', 'Mid + Roam', 'Mid trio', 'EXP', 'Jungle', 'Mid', 'Gold', 'Roam'];
 
-type Base = { id: string; revision: number; updatedAt: string };
+type Base = { id: string; revision: number; updatedAt: string; season?: Season };
 export type Day = { time: string; work: string; result: string; level: number };
 export type Plan = Base & {
   kind: 'plan';

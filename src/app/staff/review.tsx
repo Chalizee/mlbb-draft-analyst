@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import Link from 'next/link';
 import { makeId } from '@/lib/scrimDatabase';
+import { CURRENT, workspacePath } from '@/lib/seasons';
 import {
   blank,
   countGrades,
@@ -136,8 +137,10 @@ export function ReviewRoom({ board: b }: { board: Board }) {
           </button>
           {!entries.length && (
             <div className="cs-hint">
-              Belum ada timeline. Tambah momen manual atau simpan marker dan hasil Auto Tracking di{' '}
-              <Link href="/scrims">Scrims</Link>.
+              {b.season === CURRENT
+                ? 'Belum ada timeline. Tambah momen manual atau simpan hasil Auto Tracking di '
+                : 'Tambahkan momen manual untuk evaluasi atau lihat arsip di '}
+              <Link href={workspacePath('/scrims', b.season)}>Scrims</Link>.
             </div>
           )}
           <div className="cs-items">
@@ -239,6 +242,7 @@ export function ReviewForm({
       const next = materialize({
         ...blank,
         id,
+        season: r?.season,
         revision: r?.revision || 0,
         kind: 'review',
         moment: {

@@ -33,6 +33,10 @@ import {
   type ScrimStatus,
 } from '@/lib/scrimDatabase';
 import ChalizeMark, { Glyph, type GlyphName } from '@/components/ChalizeMark';
+import SeasonPicker from '@/components/scrims/SeasonPicker';
+import {
+  CURRENT, LEGACY, seasonFromSearch, seasonOf, seasonTitle, workspacePath, type Season,
+} from '@/lib/seasons';
 import { reviewPendingCapture } from '@/components/scrims/ObserverAssist';
 import { HERO_DATA } from '@/data/heroData';
 import HeroAutocomplete, {
@@ -76,7 +80,13 @@ const numberValue = (event: ChangeEvent<HTMLInputElement>) =>
   Number(event.target.value) || 0;
 
 export default function ScrimsPage() {
-  const [sessions, setSessions] = useState<ScrimSession[]>([]);
+  const [allSessions, setSessions] = useState<ScrimSession[]>([]);
+  const [season, setSeason] = useState<Season>(CURRENT);
+  const archive = season !== CURRENT;
+  const sessions = useMemo(
+    () => allSessions.filter((session) => seasonOf(session) === season),
+    [allSessions, season],
+  );
   const [activeSession, setActiveSession] = useState<ScrimSession | null>(null);
   const [waitingForInput, setWaitingForInput] = useState(false);
   const [activeGameId, setActiveGameId] = useState('');
@@ -85,7 +95,9 @@ export default function ScrimsPage() {
   const [saveState, setSaveState] = useState<SaveState>('Local backup');
   const [reportCopied, setReportCopied] = useState(false);
   const [access, setAccess] = useState<ScrimAccess | null>(null);
-  const [localSessionCount, setLocalSessionCount] = useState(0);
+  const [localCounts, setLocalCounts] = useState({ [CURRENT]: 0, [LEGACY]: 0 });
+  const localSessionCount = localCounts[season];
+  const [migrating, setMigrating] = useState(false);
   const [loadError, setLoadError] = useState('');
   const [migrationState, setMigrationState] = useState('');
   const [smartInputMessage, setSmartInputMessage] = useState('');
@@ -102,12 +114,13 @@ export default function ScrimsPage() {
         const localCount =
           resolvedAccess.mode === 'cloud' && resolvedAccess.canEdit
             ? await countUnsyncedLocalScrimSessions(storedSessions)
-            : 0;
+            : { [CURRENT]: 0, [LEGACY]: 0 };
 
         if (cancelled) return;
+        setSeason(seasonFromSearch(window.location.search));
         setAccess(resolvedAccess);
         setSessions(storedSessions);
-        setLocalSessionCount(localCount);
+        setLocalCounts(localCount);
         setHydrated(true);
         setSaveState(
           resolvedAccess.mode === 'cloud'
@@ -134,7 +147,8 @@ export default function ScrimsPage() {
   }, []);
 
   useEffect(() => {
-    if (!hydrated || !activeSession || waitingForInput || !access || !access.canEdit) return;
+    if (!hydrated || !activeSession || waitingForInput || !access?.canEdit ||
+      seasonOf(activeSession) !== CURRENT || archive) return;
     let cancelled = false;
 
     const timer = window.setTimeout(() => {
@@ -161,7 +175,7 @@ export default function ScrimsPage() {
       cancelled = true;
       window.clearTimeout(timer);
     };
-  }, [access, activeSession, hydrated, waitingForInput]);
+  }, [access, activeSession, archive, hydrated, waitingForInput]);
 
   useEffect(() => {
     function protectPendingSave(event: BeforeUnloadEvent) {
@@ -228,7 +242,7 @@ export default function ScrimsPage() {
     : [];
 
   function commit(next: ScrimSession) {
-    if (access && !access.canEdit) return;
+    if (!access?.canEdit || archive || seasonOf(next) !== CURRENT) return;
     const stampedSession = {
       ...next,
       updatedAt: new Date().toISOString(),
@@ -243,7 +257,7 @@ export default function ScrimsPage() {
   }
 
   function newSession(fromTab = false) {
-    if (!access?.canEdit) return;
+    if (!access?.canEdit || archive) return;
     const session = createScrimSession();
     session.patch = patchHistory[0] ?? '';
     const lineup = findLatestLineup(dashboardSessions);
@@ -264,6 +278,7 @@ export default function ScrimsPage() {
   }
 
   function openSession(session: ScrimSession) {
+    if (seasonOf(session) !== season) return;
     setWaitingForInput(false);
     setActiveSession(session);
     setActiveGameId(session.games[0]?.id ?? '');
@@ -509,7 +524,7 @@ export default function ScrimsPage() {
   }
 
   async function removeSession(session: ScrimSession) {
-    if (!access?.canEdit) return;
+    if (!access?.canEdit || archive || seasonOf(session) !== CURRENT) return;
     const opponent = session.opponent || 'Untitled scrim';
     const confirmed = window.confirm(
       `Delete “${opponent}” (${formatShortDate(session.date)}, ${session.games.length} game${session.games.length === 1 ? '' : 's'})?\n\nThis session cannot be restored.`,
@@ -526,7 +541,7 @@ export default function ScrimsPage() {
     setLoadError('');
 
     try {
-      const target = await deleteScrimSession(session.id, access);
+      const target = await deleteScrimSession(session, access);
       setSessions((current) =>
         current.filter((item) => item.id !== session.id),
       );
@@ -541,22 +556,25 @@ export default function ScrimsPage() {
   }
 
   async function migrateLocalData() {
-    if (!access?.canEdit) return;
+    if (!access?.canEdit || migrating || saveState === 'Saving') return;
 
+    setMigrating(true);
     setMigrationState('Migrating local sessions…');
     try {
-      const migrated = await migrateLocalScrimSessions(access);
+      const migrated = await migrateLocalScrimSessions(access, season);
       const cloudSessions = await listScrimSessions(access);
       setSessions(cloudSessions);
       setMigrationState(
         `${migrated} local session${migrated === 1 ? '' : 's'} copied online.`,
       );
-      setLocalSessionCount(0);
+      setLocalCounts(await countUnsyncedLocalScrimSessions(cloudSessions));
       setSaveState('Saved online');
     } catch (error) {
       setMigrationState(
         error instanceof Error ? error.message : 'Migration failed.',
       );
+    } finally {
+      setMigrating(false);
     }
   }
 
@@ -567,20 +585,39 @@ export default function ScrimsPage() {
   }
 
   function downloadBackup() {
-    const blob = new Blob([JSON.stringify(sessions, null, 2)], {
+    const backup = sessions.map((s) => ({ ...s, season: seasonOf(s) }));
+    const blob = new Blob([JSON.stringify(backup, null, 2)], {
       type: 'application/json',
     });
     const url = URL.createObjectURL(blob);
     const anchor = document.createElement('a');
     anchor.href = url;
-    anchor.download = `chalize-scrims-${new Date().toISOString().slice(0, 10)}.json`;
+    anchor.download = `chalize-scrims-${season}-${new Date().toISOString().slice(0, 10)}.json`;
     anchor.click();
     URL.revokeObjectURL(url);
   }
 
   const totalWins = allGames.filter((game) => game.result === 'Win').length;
   const draftSession = sessions.find((session) => session.status === 'Draft');
-  const readOnly = access?.mode === 'cloud' && !access.canEdit;
+  const viewer = access?.mode === 'cloud' && !access.canEdit;
+  const readOnly = archive || viewer;
+  const changing = migrating || Boolean(liveMode) || saveState === 'Saving';
+  function switchSeason(next: Season) {
+    if (changing || reviewPendingCapture()) return;
+    if (saveState === 'Sync failed' && activeSession &&
+      !window.confirm('Sinkronisasi gagal. Tinggalkan sesi ini dan pindah musim?')) return;
+    setSeason(next);
+    setActiveSession(null);
+    setActiveGameId('');
+    setWaitingForInput(false);
+    setSmartInputMessage('');
+    setReportCopied(false);
+    setMigrationState('');
+    setSearch('');
+    setCoverageFilter('all');
+    if (view === 'editor') setView('overview');
+    window.history.replaceState(null, '', workspacePath('/scrims', next));
+  }
   const availableLineup =
     activeSession && activeGame
       ? findLineupForGame(activeSession, activeGame.id, dashboardSessions)
@@ -620,14 +657,18 @@ export default function ScrimsPage() {
         <div>
           <p className="eyebrow"><i aria-hidden="true" /> SRG Academy</p>
           <h1>Scrim <em>Tracker</em></h1>
-          <div className="save-indicator" data-state={saveState} role="status">
+          <div className="save-indicator" data-state={archive ? 'Read only' : saveState} role="status">
             <i />
-            <span>{!hydrated ? 'Syncing…' : waitingForInput && view === 'editor' ? 'New session' : saveState}</span>
+            <span>{!hydrated ? 'Syncing…' : archive ? 'Read only' : waitingForInput && view === 'editor' ? 'New session' : saveState}</span>
             <small>{access?.mode === 'cloud' ? access.workspaceName : 'Browser storage'}</small>
           </div>
         </div>
         <div className="team-art" aria-hidden="true"><ChalizeMark width={150} /></div>
       </header>
+
+      {hydrated && access && (
+        <SeasonPicker value={season} sessions={allSessions} disabled={changing} onChange={switchSeason} />
+      )}
 
       {loadError && (
         <div className="workspace-alert danger">
@@ -641,13 +682,14 @@ export default function ScrimsPage() {
           <div>
             <strong>{localSessionCount} local scrim session found</strong>
             <span>
-              Copy data lama ke workspace online. Backup lokal tetap disimpan.
+              Salin ke {seasonTitle[season]}. Backup lokal tetap tersimpan.
             </span>
           </div>
           <button
             className="secondary-button"
             type="button"
             onClick={migrateLocalData}
+            disabled={changing}
           >
             Migrate to cloud
           </button>
@@ -655,7 +697,7 @@ export default function ScrimsPage() {
         </div>
       )}
 
-      {readOnly && (
+      {viewer && (
         <div className="workspace-alert viewer-alert">
           <div>
             <strong>Management view · read only</strong>
@@ -674,7 +716,7 @@ export default function ScrimsPage() {
         <TabButton
           active={view === 'editor'}
           onClick={() => activeSession ? setView('editor') : newSession(true)}
-          disabled={!activeSession && (!hydrated || !access?.canEdit)}
+          disabled={!activeSession && (!hydrated || readOnly || !access?.canEdit)}
         >
           <Glyph name="input" size={16} /> Match Input
         </TabButton>
@@ -691,7 +733,7 @@ export default function ScrimsPage() {
 
       {view === 'overview' && (
         <section className="scrim-overview">
-          <div className="scrim-actions">
+          {(!readOnly || sessions.length > 0) && <div className="scrim-actions">
             {!readOnly && (
               <button className="primary-button" type="button" disabled={!hydrated || !access?.canEdit} onClick={() => newSession()}>
                 <Glyph name="plus" /> New Scrim Session
@@ -715,7 +757,7 @@ export default function ScrimsPage() {
                 <Glyph name="download" /> Download backup
               </button>
             )}
-          </div>
+          </div>}
 
           <div className="scrim-metric-grid">
             <Metric icon="sessions" label="Sessions" value={sessions.length} detail={sessions.filter(s => s.status === 'Draft').length + ' drafts'} />
@@ -760,9 +802,11 @@ export default function ScrimsPage() {
           ) : sessions.length === 0 ? (
             <div className="empty-panel">
               <Glyph name="scrims" size={28} />
-              <h3>Mulai dari satu scrim block.</h3>
+              <h3>{seasonTitle[season]} · Belum ada sesi</h3>
               <p>
-                Buka Match Input untuk menyiapkan draft, mencatat momen dengan Auto Tracking, atau mengimpor hasil dari screenshot.
+                {viewer ? 'Belum ada sesi yang dibagikan untuk musim ini.'
+                  : archive ? 'Belum ada scrim yang tersimpan di arsip ini.'
+                  : 'Mulai scrim pertama dengan roster dan statistik baru. Riwayat sebelumnya tetap ada di MAL Season 6.'}
               </p>
               {!readOnly && (
                 <button className="primary-button" type="button" onClick={() => newSession()}>
@@ -870,7 +914,7 @@ export default function ScrimsPage() {
             </div>
           </div>
 
-          <div className="form-panel session-setup">
+          <fieldset className="form-panel session-setup" disabled={readOnly}>
             <div className="panel-title">
               <span>01</span>
               <div>
@@ -929,7 +973,7 @@ export default function ScrimsPage() {
                 />
               </Field>
             </div>
-          </div>
+          </fieldset>
 
           <div className="game-switcher">
             <div className="game-list">
@@ -960,9 +1004,9 @@ export default function ScrimsPage() {
                   <Glyph name="plus" size={16} /> Add game
                 </button>
               )}
-              {!readOnly && !liveMode && activeGame && !waitingForInput &&
+              {access?.canEdit && !liveMode && activeGame && !waitingForInput &&
                 (saveState === 'Saved online' || saveState === 'Local backup') && (
-                <Link className="staff-review-link" href={'/staff#game='+encodeURIComponent(activeGame.id)}>
+                <Link className="staff-review-link" href={workspacePath('/staff', season)+'#game='+encodeURIComponent(activeGame.id)}>
                   <Glyph name="team" size={16} /> Review game
                 </Link>
               )}
@@ -1000,7 +1044,7 @@ export default function ScrimsPage() {
 
           {activeGame && !liveMode && (
             <>
-              <div className="form-panel">
+              <fieldset className="form-panel" disabled={readOnly}>
                 <div className="panel-title">
                   <span>02</span>
                   <div>
@@ -1118,7 +1162,7 @@ export default function ScrimsPage() {
                     );
                   })}
                 </div>
-              </div>
+              </fieldset>
 
               <div className="form-panel">
                 <div className="panel-title">
@@ -1337,6 +1381,7 @@ export default function ScrimsPage() {
                 />
                 <textarea
                   className="game-notes"
+                  readOnly={readOnly}
                   value={activeGame.notes}
                   placeholder="Contoh: tempo turun setelah first lord; enemy selalu buka map lewat EXP..."
                   onChange={(event) => updateGame('notes', event.target.value)}
@@ -1390,15 +1435,15 @@ export default function ScrimsPage() {
       )}
 
       {view === 'players' && (
-        <PlayerPerformance sessions={dashboardSessions} access={access} />
+        <PlayerPerformance key={season} sessions={dashboardSessions} access={access} season={season} />
       )}
 
       {view === 'team' && (
-        <TeamPerformance sessions={dashboardSessions} />
+        <TeamPerformance key={season} sessions={dashboardSessions} />
       )}
 
       {view === 'opponents' && (
-        <OpponentInsights sessions={dashboardSessions} />
+        <OpponentInsights key={season} sessions={dashboardSessions} />
       )}
     </div>
   );
