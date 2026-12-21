@@ -649,3 +649,78 @@
     scroll-snap-align: start;
   }
 }
+
+.cs .aa-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(340px, 1fr);
+  align-items: start;
+  gap: clamp(14px, 2vw, 26px);
+}
+.cs :is(.aa-main, .aa-side, .aa-incident, .aa-report, .aa-checks) {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 13px;
+}
+.cs :is(.aa-switch, .aa-actions, .aa-cue) {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+.cs .aa-switch button, .cs .aa-actions button {
+  padding: 8px 11px;
+  font-size: 12px;
+}
+.cs .aa-report .aa-switch button { flex: 1 1 auto; padding-inline: 6px; }
+.cs .aa-incident { border-top: 2px solid #742235; }
+.cs .aa-main .aa-incident:first-of-type {
+  background: linear-gradient(118deg, #251317, var(--surface) 60%);
+  border-top-color: #fc354c;
+}
+.cs .aa-incident h3 { display: flex; gap: 12px; align-items: baseline; margin: 0; }
+.cs .aa-incident time { font: 500 19px var(--font-mono); color: #ff8795; }
+.cs .aa-incident .aa-evidence { color: #e3e2e9; line-height: 1.85; margin: 0; }
+.cs .aa-cue {
+  padding: 10px 0;
+  border-block: 1px solid var(--line);
+  color: #b6b5c2;
+  font-size: 12px;
+  column-gap: 14px;
+}
+.cs .aa-cue span:first-child {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: #ff9fa8;
+  font: 500 12px var(--font-mono);
+}
+.cs .aa-warn, .cs .aa-checks summary { color: #ffcb86; }
+.cs .aa-help { padding: 12px 0; }
+.cs .aa-check {
+  border-top: 1px solid var(--line);
+  margin-top: 12px;
+  padding-top: 12px;
+  font-size: 13px;
+}
+.cs .aa-check button { margin-top: 9px; }
+.cs .aa-report b { color: var(--text); font-size: 14px; }
+.cs .aa-report textarea { line-height: 1.65; font-size: 13px; }
+.cs .aa-actions strong { font-size: 13px; padding-right: 7px; }
+@media (max-width: 1100px) {
+  .cs .aa-layout { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 560px) {
+  .cs .aa-main .cs-row > select { width: 100%; max-width: 100%; }
+  .cs .aa-actions button { flex: 1 1 42%; }
+  .cs .aa-actions strong { width: 100%; }
+  .cs .aa-switch button { padding-inline: 8px; }
+  .cs .aa-incident h3 { font-size: 16px; }
+  .cs .aa-incident time { font-size: 16px; }
+}
+.cs .aa-incident .aa-pattern { color: #ffcf93; }
+.cs .aa-anchor { scroll-margin-top: 92px; min-width: 0; }
+.cs .cs-body .aa-jump { display: none; }
+@media (max-width: 1100px) {
+  .cs .cs-body .aa-jump { display: inline-flex; }
+}

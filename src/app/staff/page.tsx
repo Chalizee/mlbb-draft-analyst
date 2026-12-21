@@ -15,6 +15,8 @@ import {
 } from '@/lib/scrimDatabase';
 import { canCoach, concepts, monday, roles, todayMYT, type Item } from '@/lib/coaching';
 import { loadCoaching, saveCoaching } from '@/lib/coachingStore';
+import { isTriage } from '@/lib/autoAnalyst';
+import { Analyst } from './analyst';
 import { Blank, type Board, type Tab, tabs } from './ui';
 import { ReviewRoom } from './review';
 import { Training } from './training';
@@ -28,6 +30,7 @@ type Seed = {
   sessions: ScrimSession[];
   today: string;
   initial: string;
+  firstTab: Tab;
   season: Season;
 };
 
@@ -44,9 +47,11 @@ export default function StaffPage() {
         return;
       }
       const [sessions, items] = await Promise.all([listScrimSessions(access), loadCoaching(access)]);
-      const initial = new URLSearchParams(location.hash.slice(1)).get('game') || '';
+      const hash = new URLSearchParams(location.hash.slice(1));
+      const initial = hash.get('game') || hash.get('analyst') || '';
+      const firstTab = hash.has('game') ? 'Review scrim' : 'Auto Analyst';
       const season = seasonForGame(sessions, initial, seasonFromSearch(location.search));
-      if (!disposed) setSeed({ access, sessions, items, today: todayMYT(), initial, season });
+      if (!disposed) setSeed({ access, sessions, items, today: todayMYT(), initial, firstTab, season });
     }
     start().catch(() => {
       if (!disposed) setError('Data belum bisa dimuat. Periksa koneksi atau akses tim.');
@@ -85,7 +90,7 @@ function Workspace({ seed }: { seed: Seed }) {
   const sessions = useMemo(() => seed.sessions.filter((s) => seasonOf(s) === season), [seed.sessions, season]);
   const items = allItems.filter((i) => seasonOf(i) === season);
   const [week, setWeek] = useState(() => startWeek(seed, seed.season, seed.initial));
-  const [tab, setTab] = useState<Tab>(tabs[0]);
+  const [tab, setTab] = useState<Tab>(seed.firstTab);
   const [jump, setJump] = useState(seed.initial);
   const [saving, setSaving] = useState(false);
   const [notice, setNotice] = useState('');
@@ -99,11 +104,13 @@ function Workspace({ seed }: { seed: Seed }) {
   }, [notice]);
   const plans = items.filter((i) => i.kind === 'plan');
   const plan = plans.find((p) => p.week === week);
-  const reviews = items
+  const allReviews = items
     .filter((i) => i.kind === 'review')
     .sort(
       (a, b) => b.moment.date.localeCompare(a.moment.date) || b.updatedAt.localeCompare(a.updatedAt),
     );
+  // Trade, Ignore and reopened suggestions are not assessed opportunities.
+  const reviews = allReviews.filter((r) => !isTriage(r));
   const briefs = items.filter((i) => i.kind === 'brief').sort((a, b) => b.date.localeCompare(a.date));
   const topics = [
     ...new Set([...plans.map((p) => p.topic), ...reviews.map((r) => r.topic), ...concepts]),
@@ -183,6 +190,7 @@ function Workspace({ seed }: { seed: Seed }) {
     sessions,
     plans,
     reviews,
+    triage: allReviews.filter(isTriage),
     briefs,
     week,
     plan,
@@ -202,14 +210,14 @@ function Workspace({ seed }: { seed: Seed }) {
     },
     go(next, id = '') {
       if (leave()) {
-        if (next === 'Training Plan' && id) setWeek(monday(id));
+        if ((next === 'Training Plan' || next === 'Mistake Tracker') && id) setWeek(monday(id));
         setJump(id);
         setTab(next);
         window.scrollTo(0, 0);
       }
     },
   };
-  const icons = ['input', 'sessions', 'target', 'resume', 'trophy'] as const;
+  const icons = ['scan', 'input', 'sessions', 'target', 'resume', 'trophy'] as const;
   return (
     <div className="page-wrap scrim-page cs">
       <header className="scrim-header">
@@ -273,6 +281,7 @@ function Workspace({ seed }: { seed: Seed }) {
         </div>
       )}
       <fieldset className="cs-body" key={season} disabled={saving}>
+        {tab === 'Auto Analyst' && <Analyst board={board} />}
         {tab === 'Review scrim' && <ReviewRoom board={board} />}
         {tab === 'Training Plan' && <Training key={week + ':' + (plan?.revision || 0)} board={board} />}
         {tab === 'Mistake Tracker' && <Tracker board={board} />}

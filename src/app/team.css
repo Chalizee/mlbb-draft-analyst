@@ -461,3 +461,20 @@ button:focus-visible, a:focus-visible, select:focus-visible {
   .mobile-header nav a { padding-block: 5px; }
   .mobile-header { flex-direction:column; align-items:flex-start; gap:3px; padding-block:6px; }
 }
+
+.analyst-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border-radius: 10px;
+  padding: 14px 17px;
+  background: linear-gradient(110deg, #29121b, var(--surface) 72%);
+  border: 1px solid #55212e;
+  color: var(--muted);
+  font-size: 13px;
+}
+.analyst-strip div { display: grid; gap: 4px; flex: 1 1 240px; }
+.analyst-strip strong { color: var(--text); font-size: 14px; }
+.analyst-strip .analyst-warning { color: #ffcd89; }

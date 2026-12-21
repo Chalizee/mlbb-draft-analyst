@@ -13,6 +13,7 @@ import type { ScrimSession } from '@/lib/scrimDatabase';
 import type { Season } from '@/lib/seasons';
 
 export const tabs = [
+  'Auto Analyst',
   'Review scrim',
   'Training Plan',
   'Mistake Tracker',
@@ -25,6 +26,7 @@ export type Board = {
   sessions: ScrimSession[];
   plans: Plan[];
   reviews: Review[];
+  triage: Review[];
   briefs: Brief[];
   week: string;
   today: string;
