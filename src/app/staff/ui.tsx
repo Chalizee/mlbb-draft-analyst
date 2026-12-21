@@ -10,6 +10,7 @@ import {
   timer,
 } from '@/lib/coaching';
 import type { ScrimSession } from '@/lib/scrimDatabase';
+import type { Season } from '@/lib/seasons';
 
 export const tabs = [
   'Review scrim',
@@ -20,6 +21,7 @@ export const tabs = [
 ] as const;
 export type Tab = (typeof tabs)[number];
 export type Board = {
+  season: Season;
   sessions: ScrimSession[];
   plans: Plan[];
   reviews: Review[];

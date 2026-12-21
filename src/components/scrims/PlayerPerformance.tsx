@@ -3,6 +3,7 @@
 import { useEffect, useId, useMemo, useState } from 'react';
 import HeroAvatar from '@/components/ui/HeroAvatar';
 import { HERO_DATA } from '@/data/heroData';
+import { CURRENT, playerKeyForSeason, type Season } from '@/lib/seasons';
 import {
   safeRate,
   type ScrimAccess,
@@ -19,6 +20,7 @@ import styles from './PlayerPerformance.module.css';
 interface PlayerPerformanceProps {
   sessions: ScrimSession[];
   access?: ScrimAccess | null;
+  season: Season;
 }
 
 type RosterView = 'main' | 'archived' | 'all';
@@ -139,6 +141,7 @@ const HERO_VISUALS = new Map(
 export default function PlayerPerformance({
   sessions,
   access,
+  season,
 }: PlayerPerformanceProps) {
   const profiles = useMemo(() => buildPlayerProfiles(sessions), [sessions]);
   const [archivedKeys, setArchivedKeys] = useState<string[]>([]);
@@ -148,12 +151,12 @@ export default function PlayerPerformance({
   const [archiveMessage, setArchiveMessage] = useState('');
   const archivedKeySet = useMemo(() => new Set(archivedKeys), [archivedKeys]);
   const mainProfiles = useMemo(
-    () => profiles.filter((profile) => !archivedKeySet.has(playerArchiveKey(profile.name))),
-    [archivedKeySet, profiles],
+    () => profiles.filter((profile) => !archivedKeySet.has(playerArchiveKey(profile.name, season))),
+    [archivedKeySet, profiles, season],
   );
   const archivedProfiles = useMemo(
-    () => profiles.filter((profile) => archivedKeySet.has(playerArchiveKey(profile.name))),
-    [archivedKeySet, profiles],
+    () => profiles.filter((profile) => archivedKeySet.has(playerArchiveKey(profile.name, season))),
+    [archivedKeySet, profiles, season],
   );
   const visibleProfiles =
     rosterView === 'main'
@@ -166,7 +169,7 @@ export default function PlayerPerformance({
     visibleProfiles[0] ??
     null;
   const activeProfileArchived = activeProfile
-    ? archivedKeySet.has(playerArchiveKey(activeProfile.name))
+    ? archivedKeySet.has(playerArchiveKey(activeProfile.name, season))
     : false;
 
   useEffect(() => {
@@ -191,9 +194,9 @@ export default function PlayerPerformance({
   }, [access]);
 
   async function togglePlayerArchive(profile: PlayerProfile) {
-    if (access && !access.canEdit) return;
+    if (season !== CURRENT || (access && !access.canEdit)) return;
 
-    const archiveKey = playerArchiveKey(profile.name);
+    const archiveKey = playerArchiveKey(profile.name, season);
     const shouldArchive = !archivedKeySet.has(archiveKey);
     const previousKeys = archivedKeys;
     const nextKeys = shouldArchive
@@ -305,7 +308,7 @@ export default function PlayerPerformance({
         <>
           <nav className={styles.playerPicker} aria-label="Choose player profile">
             {visibleProfiles.map((profile) => {
-              const archived = archivedKeySet.has(playerArchiveKey(profile.name));
+              const archived = archivedKeySet.has(playerArchiveKey(profile.name, season));
               return (
               <button
                 type="button"
@@ -329,8 +332,8 @@ export default function PlayerPerformance({
             profile={activeProfile}
             profiles={mainProfiles.length > 0 ? mainProfiles : profiles}
             archived={activeProfileArchived}
-            canManage={!access || access.canEdit}
-            archiveBusy={archiveBusyKey === playerArchiveKey(activeProfile.name)}
+            canManage={season === CURRENT && (!access || access.canEdit)}
+            archiveBusy={archiveBusyKey === playerArchiveKey(activeProfile.name, season)}
             onToggleArchive={() => void togglePlayerArchive(activeProfile)}
           />
         </>
@@ -847,8 +850,8 @@ function normalizeName(value: string) {
     .trim();
 }
 
-function playerArchiveKey(name: string) {
-  return normalizeName(name);
+function playerArchiveKey(name: string, season: Season) {
+  return playerKeyForSeason(normalizeName(name), season);
 }
 
 function heroVisual(name: string) {

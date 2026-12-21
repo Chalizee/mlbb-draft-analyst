@@ -81,6 +81,7 @@ function EditBrief({
     const next: Brief = {
       ...blank,
       kind: 'brief',
+      season: item?.season,
       revision: item?.revision || 0,
       id: item?.id || makeId('brief'),
       opponent: name.trim(),

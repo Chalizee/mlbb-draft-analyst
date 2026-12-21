@@ -57,7 +57,11 @@ cloud**. Viewer accounts can only read sessions marked `Shared`.
 ## Secure workspace setup
 
 1. Create a Supabase project and disable public user signup.
-2. Run `supabase/schema.sql` in the Supabase SQL Editor.
+2. Run `supabase/schema.sql` in the Supabase SQL Editor, followed by
+   `supabase/mal-seasons.sql` once. This assigns existing scrims to the read-only
+   MAL Season 6 archive. New sessions default to MAL Season 7. For Staff Room
+   and player archiving, also apply `supabase/staff-room.sql` and
+   `supabase/player-archive.sql` once on a new project.
 3. Create the owner's Auth user.
 4. Replace `YOUR_OWNER_EMAIL` in `supabase/bootstrap-workspace.sql`, then run it.
 5. Add `NEXT_PUBLIC_SUPABASE_URL` and
